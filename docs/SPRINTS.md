@@ -31,21 +31,21 @@
 
 | Task ID | Story ID | Περιγραφή Task | Υπεύθυνος | Εκτίμηση (ώρες) | Κατάσταση |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| T-101 | US-AUTH-01..04 | **DB & JPA (Auth):** Flyway migrations & JPA entities για `users` και `roles` (`is_role_admin`, `is_system_admin`, lock/audit fields) + seed data αρχικού System Admin | TBD | 3 | To Do |
-| T-102 | US-AUTH-01 | **Backend Login & JWT:** Security config, `POST /api/auth/login` με BCrypt verification και έκδοση JWT token με role claims | TBD | 3 | To Do |
-| T-103 | US-AUTH-01 | **Backend Lockout & Password:** Μηχανισμός κλειδώματος λογαριασμού (≥3 αποτυχημένες προσπάθειες / 15') & endpoint `POST /api/auth/change-password` | TBD | 3 | To Do |
-| T-104 | US-AUTH-02 | **Backend Logout & Session:** Endpoint `POST /api/auth/logout` (token invalidation/blacklist) & έλεγχος λήξης αδρανούς συνεδρίας | TBD | 3 | To Do |
-| T-105 | US-AUTH-03, 04 | **Backend User Creation & RBAC:** Endpoints `POST /api/users` & `GET /api/users` με validation και RBAC κανόνες (Role Admin vs System Admin) | TBD | 3 | To Do |
-| T-106 | US-AUTH-01 | **Frontend Auth Core & Login:** Axios interceptors (JWT), AuthContext/Store, Route Guards ανά ρόλο και οθόνη Login | TBD | 3 | To Do |
-| T-107 | US-AUTH-01, 02 | **Frontend Change Password & Auto-Logout:** Φόρμα αλλαγής κωδικού (υποχρεωτική ή από προφίλ) + idle timer για αυτόματο logout & κουμπί αποσύνδεσης | TBD | 3 | To Do |
-| T-108 | US-AUTH-03, 04 | **Frontend User Management:** Οθόνη λίστας χρηστών και φόρμα δημιουργίας χρήστη (δυναμικό dropdown ρόλων ανάλογα αν είναι Role ή System Admin) | TBD | 3 | To Do |
-| T-109 | US-AP-01, 02 | **DB & JPA (Budgets):** Flyway migrations & JPA entities για `budgets` (`BigDecimal`) και `budget_audit_logs` + Repositories | TBD | 3 | To Do |
-| T-110 | US-AP-01 | **Backend Create Budget:** Endpoint `POST /api/budgets` με validation (μη αρνητικά ποσά, έτος/περίοδος), RBAC έλεγχο και καταγραφή στο audit log | TBD | 3 | To Do |
-| T-111 | US-AP-02 | **Backend View & Balance Calculation:** Endpoint `GET /api/budgets` με υπολογισμό διαθέσιμου/δεσμευμένου υπολοίπου (`BigDecimal`) και ιστορικού μεταβολών | TBD | 3 | To Do |
-| T-112 | US-AP-01 | **Frontend Create Budget:** Φόρμα καταχώρησης νέου προϋπολογισμού στο React TypeScript με client-side validation και error handling | TBD | 3 | To Do |
-| T-113 | US-AP-02 | **Frontend View Budget:** Οθόνη προβολής προϋπολογισμού (κάρτες συνολικού/διαθέσιμου υπολοίπου + πίνακας ιστορικού/audit log) | TBD | 3 | To Do |
-| T-114 | US-AUTH-01..04 | **Integration & E2E Tests (Auth):** Testcontainers + MariaDB integration tests για login lockout, RBAC δημιουργίας χρηστών & βασικό E2E flow | TBD | 3 | To Do |
-| T-115 | US-AP-01, 02 | **Integration & E2E Tests (Budgets):** Testcontainers + MariaDB integration tests για υπολογισμό υπολοίπου (`BigDecimal`), audit log & E2E ροή προϋπολογισμού | TBD | 3 | To Do |
+| T-101 | US-AUTH-01..04 | **DB & JPA (Auth):** Flyway migrations & JPA entities για `users` και `roles` (`is_role_admin`, `is_system_admin`, lock/audit fields) + seed data αρχικού System Admin | Ιωάννης Σουμπάκης | 3 | To Do |
+| T-102 | US-AUTH-01 | **Backend Login & JWT:** Security config, `POST /api/auth/login` με BCrypt verification και έκδοση JWT token με role claims | Ιωάννης Σουμπάκης | 3 | To Do |
+| T-103 | US-AUTH-01 | **Backend Lockout & Password:** Μηχανισμός κλειδώματος λογαριασμού (≥3 αποτυχημένες προσπάθειες / 15') & endpoint `POST /api/auth/change-password` | Αντώνιος Κωτσής | 3 | To Do |
+| T-104 | US-AUTH-02 | **Backend Logout & Session:** Endpoint `POST /api/auth/logout` (token invalidation/blacklist) & έλεγχος λήξης αδρανούς συνεδρίας | Αντώνιος Κωτσής | 3 | To Do |
+| T-105 | US-AUTH-03, 04 | **Backend User Creation & RBAC:** Endpoints `POST /api/users` & `GET /api/users` με validation και RBAC κανόνες (Role Admin vs System Admin) | Βασίλειος Πετρόπουλος | 3 | To Do |
+| T-106 | US-AUTH-01 | **Frontend Auth Core & Login:** Axios interceptors (JWT), AuthContext/Store, Route Guards ανά ρόλο και οθόνη Login | Ιωάννης Σουμπάκης | 3 | To Do |
+| T-107 | US-AUTH-01, 02 | **Frontend Change Password & Auto-Logout:** Φόρμα αλλαγής κωδικού (υποχρεωτική ή από προφίλ) + idle timer για αυτόματο logout & κουμπί αποσύνδεσης | Αντώνιος Κωτσής | 3 | To Do |
+| T-108 | US-AUTH-03, 04 | **Frontend User Management:** Οθόνη λίστας χρηστών και φόρμα δημιουργίας χρήστη (δυναμικό dropdown ρόλων ανάλογα αν είναι Role ή System Admin) | Βασίλειος Πετρόπουλος | 3 | To Do |
+| T-109 | US-AP-01, 02 | **DB & JPA (Budgets):** Flyway migrations & JPA entities για `budgets` (`BigDecimal`) και `budget_audit_logs` + Repositories | Νικόλαος Βλάχος | 3 | To Do |
+| T-110 | US-AP-01 | **Backend Create Budget:** Endpoint `POST /api/budgets` με validation (μη αρνητικά ποσά, έτος/περίοδος), RBAC έλεγχο και καταγραφή στο audit log | Νικόλαος Βλάχος | 3 | To Do |
+| T-111 | US-AP-02 | **Backend View & Balance Calculation:** Endpoint `GET /api/budgets` με υπολογισμό διαθέσιμου/δεσμευμένου υπολοίπου (`BigDecimal`) και ιστορικού μεταβολών | Κωνσταντίνος Βουγιουκλάκης | 3 | To Do |
+| T-112 | US-AP-01 | **Frontend Create Budget:** Φόρμα καταχώρησης νέου προϋπολογισμού στο React TypeScript με client-side validation και error handling | Νικόλαος Βλάχος | 3 | To Do |
+| T-113 | US-AP-02 | **Frontend View Budget:** Οθόνη προβολής προϋπολογισμού (κάρτες συνολικού/διαθέσιμου υπολοίπου + πίνακας ιστορικού/audit log) | Κωνσταντίνος Βουγιουκλάκης | 3 | To Do |
+| T-114 | US-AUTH-01..04 | **Integration & E2E Tests (Auth):** Testcontainers + MariaDB integration tests για login lockout, RBAC δημιουργίας χρηστών & βασικό E2E flow | Βασίλειος Πετρόπουλος | 3 | To Do |
+| T-115 | US-AP-01, 02 | **Integration & E2E Tests (Budgets):** Testcontainers + MariaDB integration tests για υπολογισμό υπολοίπου (`BigDecimal`), audit log & E2E ροή προϋπολογισμού | Κωνσταντίνος Βουγιουκλάκης | 3 | To Do |
 
 ### Εμπόδια / Σημειώσεις Κατά την Εκτέλεση (Daily Scrum / Impediments)
 - Καταγράφονται εδώ τυχόν τεχνικά ή οργανωτικά εμπόδια που ανακύπτουν κατά τη διάρκεια του Sprint 1.
