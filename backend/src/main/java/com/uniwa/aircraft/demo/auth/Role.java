@@ -1,15 +1,9 @@
 package com.uniwa.aircraft.demo.auth;
-
+//ExplicitSetters getters to avoid installing LombokPlugin(Independent of IDE approach picked)
 import jakarta.persistence.*;
-import lombok.*;
 
 @Entity
 @Table(name = "roles")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Role {
 
     @Id
@@ -22,4 +16,15 @@ public class Role {
 
     @Column(nullable = false, length = 255)
     private String description;
+
+    public Role() {}
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public RoleName getName() { return name; }
+    public void setName(RoleName name) { this.name = name; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }
