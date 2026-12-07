@@ -1,9 +1,8 @@
 package com.uniwa.aircraft.demo.auth;
-//ExplicitSetters getters to avoid installing LombokPlugin(Independent of IDE approach picked)
+//added correct names to abide by api and database document
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -20,8 +19,8 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "role_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "role_id", nullable = true)
     private Role role;
 
     @Column(name = "is_role_admin", nullable = false)

@@ -42,12 +42,15 @@ public class AuthService {
         loginAttemptHandler.onLoginSuccess(user);
         String token = jwtService.generateToken(user);
 
+        String roleCode = (user.getRole() != null) ? user.getRole().getCode().name() : null;
+        String roleName = (user.getRole() != null) ? user.getRole().getName() : "Administrator Συστήματος";
+
         return new LoginResponse(
                 token,
                 user.getId(),
                 user.getUsername(),
-                user.getRole().getName().name(),
-                user.getRole().getDescription(),
+                roleCode,
+                roleName,
                 user.isRoleAdmin(),
                 user.isSystemAdmin(),
                 user.isMustChangePassword()

@@ -1,5 +1,7 @@
 package com.uniwa.aircraft.demo.auth;
 //ExplicitSetters getters to avoid installing LombokPlugin(Independent of IDE approach picked)
+//FIXED SOME VARIABLES NAMES TO ABIDE by the API and DATA model . md
+
 import jakarta.persistence.*;
 
 @Entity
@@ -11,20 +13,20 @@ public class Role {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, unique = true, length = 50)
-    private RoleName name;
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private RoleName code;
 
-    @Column(nullable = false, length = 255)
-    private String description;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
     public Role() {}
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public RoleName getName() { return name; }
-    public void setName(RoleName name) { this.name = name; }
+    public RoleName getCode() { return code; }
+    public void setCode(RoleName code) { this.code = code; }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 }

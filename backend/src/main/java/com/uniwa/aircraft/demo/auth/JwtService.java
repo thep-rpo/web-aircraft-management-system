@@ -9,7 +9,6 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.text.ParseException;
 import java.util.Base64;
 import java.util.Date;
@@ -31,11 +30,12 @@ public class JwtService {
         try {
             Date now = new Date();
             Date expiry = new Date(now.getTime() + expirationMs);
+            String roleCode = (user.getRole() != null) ? user.getRole().getCode().name() : null;
 
             JWTClaimsSet claims = new JWTClaimsSet.Builder()
                     .subject(user.getUsername())
                     .claim("userId", user.getId())
-                    .claim("role", user.getRole().getName().name())
+                    .claim("role", roleCode)
                     .claim("isRoleAdmin", user.isRoleAdmin())
                     .claim("isSystemAdmin", user.isSystemAdmin())
                     .issueTime(now)
