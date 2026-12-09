@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { UserManagementPage } from './pages/UserManagementPage';
 
 function AppRoutes() {
   const { user, logout } = useAuth();
@@ -30,10 +31,26 @@ function AppRoutes() {
   if (route === '/login') {
     return (
       <LoginPage
-        onLoginSuccess={() => handleNavigate('/')}
+        onLoginSuccess={(loggedInUser) => {
+          // Αν είναι System Admin ή Role Admin, μπορεί να πάει κατευθείαν στη διαχείριση χρηστών
+          if (loggedInUser?.isSystemAdmin) {
+            handleNavigate('/users');
+          } else {
+            handleNavigate('/');
+          }
+        }}
         onCancel={() => handleNavigate('/')}
       />
     );
+  }
+
+  if (route === '/users') {
+    return <UserManagementPage onBack={() => handleNavigate('/')} />;
+  }
+
+  // Αν ο sysadmin είναι στην αρχική '/', τον στέλνουμε στο /users αφού δεν έχει επιχειρησιακό ρόλο
+  if (user?.isSystemAdmin) {
+    return <UserManagementPage onBack={handleLogout} />;
   }
 
   const homeUser =

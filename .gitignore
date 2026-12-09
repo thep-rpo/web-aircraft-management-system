@@ -3,6 +3,9 @@ node_modules/
 dist/
 .env
 .env.local
+test-results/
+playwright-report/
+blob-report/
 
 # Backend (Spring Boot / Maven / Gradle)
 target/
