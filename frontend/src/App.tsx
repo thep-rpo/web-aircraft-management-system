@@ -45,8 +45,6 @@ function AppRoutes() {
   if (route.startsWith('/budget')) {
     return (
       <CreateBudgetPage
-        onBack={() => handleNavigate('/')}
-        onCancel={() => handleNavigate('/')}
         onNavigate={handleNavigate}
         currentUser={homeUser}
       />
