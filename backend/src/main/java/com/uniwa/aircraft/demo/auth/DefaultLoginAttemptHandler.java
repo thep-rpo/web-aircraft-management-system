@@ -1,10 +1,16 @@
 package com.uniwa.aircraft.demo.auth;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Component
 public class DefaultLoginAttemptHandler implements LoginAttemptHandler {
+
+    static final int MAX_FAILED_ATTEMPTS = 3;
+    static final int LOCK_DURATION_MINUTES = 15;
 
     private final UserRepository userRepository;
 
@@ -23,7 +29,26 @@ public class DefaultLoginAttemptHandler implements LoginAttemptHandler {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onLoginFailure(User user) {
-        // Hook for T-103 (Antonis): increment failedLoginAttempts & lock for 15 mins at >= 3
+        User target = (user.getId() != null)
+                ? userRepository.findById(user.getId()).orElse(user)
+                : user;
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (target.getLockedUntil() != null && !target.getLockedUntil().isAfter(now)) {
+            target.setFailedLoginAttempts(0);
+            target.setLockedUntil(null);
+        }
+
+        int attempts = target.getFailedLoginAttempts() + 1;
+        target.setFailedLoginAttempts(attempts);
+
+        if (attempts >= MAX_FAILED_ATTEMPTS) {
+            target.setLockedUntil(now.plusMinutes(LOCK_DURATION_MINUTES));
+        }
+
+        userRepository.save(target);
     }
 }
