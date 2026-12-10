@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { CreateBudgetPage } from './pages/CreateBudgetPage';
 
 function AppRoutes() {
   const { user, logout } = useAuth();
@@ -40,6 +41,17 @@ function AppRoutes() {
     user && user.role
       ? { username: user.username, role: user.role }
       : null;
+
+  if (route.startsWith('/budget')) {
+    return (
+      <CreateBudgetPage
+        onBack={() => handleNavigate('/')}
+        onCancel={() => handleNavigate('/')}
+        onNavigate={handleNavigate}
+        currentUser={homeUser}
+      />
+    );
+  }
 
   return (
     <HomePage
