@@ -1,5 +1,6 @@
 package com.uniwa.aircraft.demo.budget.controller;
 
+import com.uniwa.aircraft.demo.budget.dto.BudgetOverviewResponse;
 import com.uniwa.aircraft.demo.budget.dto.BudgetResponse;
 import com.uniwa.aircraft.demo.budget.dto.CreateBudgetRequest;
 import com.uniwa.aircraft.demo.budget.service.BudgetService;
@@ -9,10 +10,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/budgets")
@@ -33,6 +38,18 @@ public class BudgetController {
         Long userId = extractUserId(authentication);
         BudgetResponse response = budgetService.createBudget(request, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('PROCUREMENT_OFFICER', 'SYSTEM_ADMIN')")
+    public ResponseEntity<List<BudgetOverviewResponse>> getAllBudgets() {
+        return ResponseEntity.ok(budgetService.getAllBudgets());
+    }
+
+    @GetMapping("/{fiscalYear}")
+    @PreAuthorize("hasAnyRole('PROCUREMENT_OFFICER', 'SYSTEM_ADMIN')")
+    public ResponseEntity<BudgetOverviewResponse> getBudgetByFiscalYear(@PathVariable Integer fiscalYear) {
+        return ResponseEntity.ok(budgetService.getBudgetByFiscalYear(fiscalYear));
     }
 
     private Long extractUserId(Authentication authentication) {

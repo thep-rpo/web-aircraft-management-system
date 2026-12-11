@@ -10,6 +10,7 @@ import {
   LogIn,
   LogOut,
   PlusCircle,
+  BarChart3,
 } from 'lucide-react';
 import api from '../api/axiosClient';
 import type { DashboardSummaryDTO, UserRole } from '../types/dashboard';
@@ -25,11 +26,6 @@ const ROLE_LABELS: Record<UserRole, string> = {
   FLEET_ENGINEER: 'Μηχανικός Στόλου',
   SQUADRON_COMMANDER: 'Διοικητής Μοίρας',
 };
-
-/* ------------------------------------------------------------------ */
-/* Παλέτα: gunmetal / olive drab / khaki, με κεχριμπάρι & κόκκινο για  */
-/* προειδοποιήσεις. Μόνο οπτικά στοιχεία — καμία αλλαγή λογικής.       */
-/* ------------------------------------------------------------------ */
 
 /** Πάνελ με αιχμηρές γωνίες και "γωνιακά σημάδια στόχευσης". */
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({
@@ -47,7 +43,7 @@ const ACTION_TILE =
   'group relative flex items-center gap-4 p-4 border border-[#2b3324] border-l-4 border-l-[#7d8f3f] bg-[#0c0f09] hover:bg-[#1a2013] hover:border-l-[#a6b85c] text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]';
 
 const NAV_BTN =
-  'py-5 -mb-px border-b-2 border-transparent text-[#8b9479] hover:text-[#ece6c4] hover:border-[#7d8f3f] transition-colors focus:outline-none focus-visible:text-[#ece6c4]';
+  'whitespace-nowrap py-5 -mb-px border-b-2 border-transparent text-[#8b9479] hover:text-[#ece6c4] hover:border-[#7d8f3f] transition-colors focus:outline-none focus-visible:text-[#ece6c4]';
 
 export const HomePage: React.FC<HomePageProps> = ({
   currentUser,
@@ -107,6 +103,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       maximumFractionDigits: 2,
     }).format(amount);
 
+  const canViewBudget =
+    currentUser?.role === 'PROCUREMENT_OFFICER' ||
+    (currentUser?.role as string) === 'SYSTEM_ADMIN';
+
   return (
     <div
       className="min-h-screen bg-[#0a0d09] text-[#d9d6c0]"
@@ -119,40 +119,48 @@ export const HomePage: React.FC<HomePageProps> = ({
       <header className="sticky top-0 z-10 border-b border-[#2b3324] bg-[#0d110a]/95 backdrop-blur">
         {/* λωρίδα ταυτότητας */}
         <div className="h-1 w-full bg-[repeating-linear-gradient(135deg,#7d8f3f_0,#7d8f3f_10px,#0d110a_10px,#0d110a_20px)]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-4">
+          {/* Αριστερά: Λογότυπο & Τίτλος */}
           <div
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-3 cursor-pointer shrink-0"
             onClick={() => onNavigate('/')}
           >
-            <div className="p-2 bg-[#1a2013] border border-[#7d8f3f]">
-              <Shield className="w-6 h-6 text-[#a6b85c]" />
+            <div className="p-2 bg-[#1a2013] border border-[#7d8f3f] shrink-0">
+              <Shield className="w-5 h-5 text-[#a6b85c]" />
             </div>
             <div>
-              <h1 className="font-bold text-lg tracking-wide uppercase text-[#ece6c4]">
+              <h1 className="font-bold text-sm lg:text-base tracking-wide uppercase text-[#ece6c4] whitespace-nowrap leading-tight">
                 HAF Fleet & Procurement
               </h1>
-              <p className="text-xs text-[#8b9479]">
+              <p className="hidden xl:block text-[11px] text-[#8b9479] whitespace-nowrap leading-tight mt-0.5">
                 Σύστημα Προμηθειών & Επιχειρησιακής Ετοιμότητας
               </p>
             </div>
           </div>
 
+          {/* Κέντρο: Μενού Πλοήγησης */}
           {currentUser && (
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium tracking-wide">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium tracking-wide">
               <button
                 onClick={() => onNavigate('/')}
-                className="py-5 -mb-px border-b-2 border-[#a6b85c] text-[#a6b85c] hover:text-[#c3d47a]"
+                className="whitespace-nowrap py-5 -mb-px border-b-2 border-[#a6b85c] text-[#a6b85c] hover:text-[#c3d47a]"
               >
                 Αρχική
               </button>
 
+              {canViewBudget && (
+                <button onClick={() => onNavigate('/budgets')} className={NAV_BTN}>
+                  Επισκόπηση Προϋπολογισμού
+                </button>
+              )}
+
               {currentUser.role === 'PROCUREMENT_OFFICER' && (
                 <>
                   <button onClick={() => onNavigate('/budget')} className={NAV_BTN}>
-                    Προϋπολογισμός
+                    Νέος Προϋπολογισμός
                   </button>
                   <button onClick={() => onNavigate('/catalog')} className={NAV_BTN}>
-                    Κατάλογος Μοντέλων
+                    Κατάλογος
                   </button>
                   <button onClick={() => onNavigate('/contracts')} className={NAV_BTN}>
                     Συμβάσεις
@@ -184,23 +192,24 @@ export const HomePage: React.FC<HomePageProps> = ({
             </nav>
           )}
 
-          <div className="flex items-center gap-4">
+          {/* Δεξιά: Χρήστης, Ρόλος & Έξοδος */}
+          <div className="flex items-center gap-3 shrink-0">
             {currentUser ? (
               <>
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-[#ece6c4] font-mono">
+                  <p className="text-xs lg:text-sm font-semibold text-[#ece6c4] font-mono whitespace-nowrap">
                     {currentUser.username}
                   </p>
-                  <span className="inline-block text-xs px-2 py-0.5 bg-[#1a2013] text-[#c9b97a] border border-[#4a5530]">
-                    {ROLE_LABELS[currentUser.role]}
+                  <span className="inline-block text-[11px] px-2 py-0.5 bg-[#1a2013] text-[#c9b97a] border border-[#4a5530] whitespace-nowrap">
+                    {ROLE_LABELS[currentUser.role] ?? currentUser.role}
                   </span>
                 </div>
                 <button
                   data-testid="logout-btn"
                   onClick={onLogout}
-                  className="flex items-center gap-2 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#3a1510] hover:border-[#d9482b] hover:text-[#f08a73] text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9482b]"
+                  className="flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#3a1510] hover:border-[#d9482b] hover:text-[#f08a73] text-xs lg:text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9482b]"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 shrink-0" />
                   Έξοδος
                 </button>
               </>
@@ -208,9 +217,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 data-testid="login-nav-btn"
                 onClick={() => onNavigate('/login')}
-                className="flex items-center gap-2 px-4 py-2 bg-[#7d8f3f] hover:bg-[#93a64a] text-[#0a0d09] font-bold text-sm tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ece6c4]"
+                className="flex items-center gap-2 px-4 py-2 bg-[#7d8f3f] hover:bg-[#93a64a] text-[#0a0d09] font-bold text-sm tracking-wide whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ece6c4]"
               >
-                <LogIn className="w-4 h-4" />
+                <LogIn className="w-4 h-4 shrink-0" />
                 Σύνδεση Στελέχους
               </button>
             )}
@@ -283,7 +292,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="space-y-8">
             <div className="border-l-4 border-[#a6b85c] pl-4">
               <h2 className="text-2xl font-bold text-[#ece6c4] tracking-tight">
-                Κέντρο Ελέγχου — {ROLE_LABELS[currentUser.role]}
+                Κέντρο Ελέγχου — {ROLE_LABELS[currentUser.role] ?? currentUser.role}
               </h2>
               <p className="text-sm text-[#8b9479]">
                 Σύνοψη προϋπολογισμού, συμβάσεων και επιχειρησιακής διαθεσιμότητας
@@ -315,7 +324,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                         }`}
                         style={{ width: `${budgetPercentage}%` }}
                       />
-                      {/* υποδιαιρέσεις κλίμακας */}
                       <div
                         className="pointer-events-none absolute inset-0"
                         style={{
@@ -328,6 +336,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Δαπανήθηκαν {budgetPercentage}% από{' '}
                       {formatCurrency(data.budget.initialAmount)}
                     </p>
+                    {canViewBudget && (
+                      <button
+                        onClick={() => onNavigate('/budgets')}
+                        className="mt-2 text-xs text-[#a6b85c] hover:underline"
+                      >
+                        Αναλυτική Επισκόπηση & Audit Log →
+                      </button>
+                    )}
                   </>
                 ) : (
                   <div>
@@ -399,6 +415,24 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {canViewBudget && (
+                  <button
+                    data-testid="qa-view-budget"
+                    onClick={() => onNavigate('/budgets')}
+                    className={ACTION_TILE}
+                  >
+                    <BarChart3 className="w-5 h-5 text-[#a6b85c] shrink-0" />
+                    <div>
+                      <p className="font-medium text-sm text-[#ece6c4]">
+                        Επισκόπηση Προϋπολογισμού
+                      </p>
+                      <p className="text-xs text-[#8b9479]">
+                        Υπόλοιπα, δεσμεύσεις & ιστορικό (US 1.2)
+                      </p>
+                    </div>
+                  </button>
+                )}
+
                 {currentUser.role === 'PROCUREMENT_OFFICER' && (
                   <>
                     <button

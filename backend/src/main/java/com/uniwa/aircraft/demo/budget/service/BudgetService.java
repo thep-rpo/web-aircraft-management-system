@@ -1,5 +1,7 @@
 package com.uniwa.aircraft.demo.budget.service;
 
+import com.uniwa.aircraft.demo.budget.dto.BudgetLogResponse;
+import com.uniwa.aircraft.demo.budget.dto.BudgetOverviewResponse;
 import com.uniwa.aircraft.demo.budget.dto.BudgetResponse;
 import com.uniwa.aircraft.demo.budget.dto.CreateBudgetRequest;
 import com.uniwa.aircraft.demo.budget.entity.Budget;
@@ -8,11 +10,13 @@ import com.uniwa.aircraft.demo.budget.entity.BudgetLog;
 import com.uniwa.aircraft.demo.budget.repository.BudgetLogRepository;
 import com.uniwa.aircraft.demo.budget.repository.BudgetRepository;
 import com.uniwa.aircraft.demo.common.exception.DuplicateResourceException;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 @Service
 public class BudgetService {
@@ -60,6 +64,67 @@ public class BudgetService {
                 savedBudget.getInitialAmount(),
                 savedBudget.getApprovalDate(),
                 savedBudget.getCreatedAt()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<BudgetOverviewResponse> getAllBudgets() {
+        return budgetRepository.findAllByOrderByFiscalYearDesc()
+                .stream()
+                .map(this::toOverviewResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public BudgetOverviewResponse getBudgetByFiscalYear(Integer fiscalYear) {
+        Budget budget = budgetRepository.findByFiscalYear(fiscalYear)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Δεν βρέθηκε προϋπολογισμός για το οικονομικό έτος " + fiscalYear + "."
+                ));
+        return toOverviewResponse(budget);
+    }
+
+    private BudgetOverviewResponse toOverviewResponse(Budget budget) {
+        List<BudgetLog> logs = budgetLogRepository.findByBudgetIdOrderByCreatedAtDesc(budget.getId());
+
+        BigDecimal initialAmount = budget.getInitialAmount().setScale(2, RoundingMode.HALF_UP);
+
+        // Άθροισμα μεταβολών μετά την αρχική δημιουργία (δεσμεύσεις αρνητικές, επιστροφές θετικές)
+        BigDecimal adjustmentsDelta = logs.stream()
+                .filter(log -> log.getActionType() != BudgetActionType.BUDGET_CREATED)
+                .map(BudgetLog::getAmountDelta)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal availableBalance = initialAmount.add(adjustmentsDelta).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal reservedAmount = initialAmount.subtract(availableBalance)
+                .max(BigDecimal.ZERO)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        List<BudgetLogResponse> logResponses = logs.stream()
+                .map(log -> new BudgetLogResponse(
+                        log.getId(),
+                        log.getActionType(),
+                        log.getAmountDelta(),
+                        log.getOldAmount(),
+                        log.getNewAmount(),
+                        log.getReferenceId(),
+                        log.getNotes(),
+                        log.getCreatedByUserId(),
+                        log.getCreatedAt()
+                ))
+                .toList();
+
+        return new BudgetOverviewResponse(
+                budget.getId(),
+                budget.getFiscalYear(),
+                initialAmount,
+                reservedAmount,
+                availableBalance,
+                budget.getApprovalDate(),
+                budget.getCreatedAt(),
+                budget.getUpdatedAt(),
+                logResponses
         );
     }
 
