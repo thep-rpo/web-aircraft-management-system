@@ -1,5 +1,6 @@
 package com.uniwa.aircraft.demo.budget.service;
 
+import com.uniwa.aircraft.demo.budget.dto.BudgetOverviewResponse;
 import com.uniwa.aircraft.demo.budget.dto.BudgetResponse;
 import com.uniwa.aircraft.demo.budget.dto.CreateBudgetRequest;
 import com.uniwa.aircraft.demo.budget.entity.Budget;
@@ -8,6 +9,7 @@ import com.uniwa.aircraft.demo.budget.entity.BudgetLog;
 import com.uniwa.aircraft.demo.budget.repository.BudgetLogRepository;
 import com.uniwa.aircraft.demo.budget.repository.BudgetRepository;
 import com.uniwa.aircraft.demo.common.exception.DuplicateResourceException;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -18,6 +20,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -90,5 +94,57 @@ class BudgetServiceTest {
 
         verify(budgetRepository, never()).save(any());
         verify(budgetLogRepository, never()).save(any());
+    }
+
+    // --- Νέα Unit Tests για το T-111 ---
+
+    @Test
+    void getAllBudgets_calculatesReservedAndAvailableBalanceCorrectly() {
+        Budget budget2026 = new Budget();
+        budget2026.setId(1L);
+        budget2026.setFiscalYear(2026);
+        budget2026.setInitialAmount(new BigDecimal("5000000.00"));
+        budget2026.setApprovalDate(LocalDate.of(2026, 1, 15));
+
+        BudgetLog createdLog = new BudgetLog();
+        createdLog.setId(10L);
+        createdLog.setBudget(budget2026);
+        createdLog.setActionType(BudgetActionType.BUDGET_CREATED);
+        createdLog.setAmountDelta(new BigDecimal("5000000.00"));
+        createdLog.setOldAmount(BigDecimal.ZERO);
+        createdLog.setNewAmount(new BigDecimal("5000000.00"));
+        createdLog.setNotes("Αρχικός προϋπολογισμός 2026");
+
+        BudgetLog reservedLog = new BudgetLog();
+        reservedLog.setId(11L);
+        reservedLog.setBudget(budget2026);
+        reservedLog.setActionType(BudgetActionType.CONTRACT_RESERVED);
+        reservedLog.setAmountDelta(new BigDecimal("-1200000.00"));
+        reservedLog.setOldAmount(new BigDecimal("5000000.00"));
+        reservedLog.setNewAmount(new BigDecimal("3800000.00"));
+        reservedLog.setNotes("Δέσμευση σύμβασης #101");
+
+        when(budgetRepository.findAllByOrderByFiscalYearDesc()).thenReturn(List.of(budget2026));
+        when(budgetLogRepository.findByBudgetIdOrderByCreatedAtDesc(1L))
+                .thenReturn(List.of(reservedLog, createdLog));
+
+        List<BudgetOverviewResponse> result = budgetService.getAllBudgets();
+
+        assertThat(result).hasSize(1);
+        BudgetOverviewResponse overview = result.get(0);
+        assertThat(overview.fiscalYear()).isEqualTo(2026);
+        assertThat(overview.initialAmount()).isEqualByComparingTo("5000000.00");
+        assertThat(overview.reservedAmount()).isEqualByComparingTo("1200000.00");
+        assertThat(overview.availableBalance()).isEqualByComparingTo("3800000.00");
+        assertThat(overview.logs()).hasSize(2);
+    }
+
+    @Test
+    void getBudgetByFiscalYear_whenMissing_throwsEntityNotFoundException() {
+        when(budgetRepository.findByFiscalYear(2030)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> budgetService.getBudgetByFiscalYear(2030))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("2030");
     }
 }
