@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { CreateBudgetPage } from './pages/CreateBudgetPage';
+import { BudgetOverviewPage } from './pages/BudgetOverviewPage';
 
 function AppRoutes() {
   const { user, logout } = useAuth();
@@ -41,6 +42,15 @@ function AppRoutes() {
     user && user.role
       ? { username: user.username, role: user.role }
       : null;
+
+  if (route.startsWith('/budgets')) {
+    return (
+      <BudgetOverviewPage
+        onNavigate={handleNavigate}
+        currentUser={homeUser}
+      />
+    );
+  }
 
   if (route.startsWith('/budget')) {
     return (
