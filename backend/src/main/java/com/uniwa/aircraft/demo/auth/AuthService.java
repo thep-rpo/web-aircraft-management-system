@@ -1,14 +1,20 @@
 package com.uniwa.aircraft.demo.auth;
 
+import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
+
+    private static final String INVALID_CREDENTIALS_MSG = "Wrong username or password";
+    private static final String ACCOUNT_LOCKED_MSG = "Account is locked for 15 minutes for security reasons.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -28,15 +34,19 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByUsername(request.username().trim())
-                .orElseThrow(() -> new BadCredentialsException("Λανθασμένο username ή password"));
+                .orElseThrow(() -> new BadCredentialsException(INVALID_CREDENTIALS_MSG));
 
         if (user.isLocked()) {
-            throw new LockedException("Ο λογαριασμός είναι προσωρινά κλειδωμένος λόγω πολλαπλών αποτυχημένων προσπαθειών.");
+            throw new LockedException(ACCOUNT_LOCKED_MSG);
         }
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             loginAttemptHandler.onLoginFailure(user);
-            throw new BadCredentialsException("Λανθασμένο username ή password");
+            boolean lockedNow = userRepository.findById(user.getId()).map(User::isLocked).orElse(user.isLocked());
+            if (lockedNow) {
+                throw new LockedException(ACCOUNT_LOCKED_MSG);
+            }
+            throw new BadCredentialsException(INVALID_CREDENTIALS_MSG);
         }
 
         loginAttemptHandler.onLoginSuccess(user);
@@ -55,5 +65,23 @@ public class AuthService {
                 user.isSystemAdmin(),
                 user.isMustChangePassword()
         );
+    }
+
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+        User user = userRepository.findByUsername(username.trim())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found."));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
+
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("New password must be different from the current password.");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
+        userRepository.save(user);
     }
 }
