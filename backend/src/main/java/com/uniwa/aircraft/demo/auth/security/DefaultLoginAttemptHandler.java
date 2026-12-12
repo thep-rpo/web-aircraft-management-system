@@ -1,8 +1,11 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.security;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
 
 import java.time.LocalDateTime;
 

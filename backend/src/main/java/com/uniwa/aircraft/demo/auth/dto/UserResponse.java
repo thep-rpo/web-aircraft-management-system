@@ -1,7 +1,8 @@
 package com.uniwa.aircraft.demo.auth.dto;
 
-import com.uniwa.aircraft.demo.auth.User;
 import java.time.LocalDateTime;
+
+import com.uniwa.aircraft.demo.auth.entity.User;
 
 public class UserResponse {
 

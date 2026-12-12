@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.service;
 /*
  * 
  * NoOpTokenBlacklistService.java is a placeholder ("No-Operation")
