@@ -171,8 +171,8 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }
               </span>
               <p className="text-[11px] text-[#8b9479] whitespace-nowrap leading-tight mt-0.5">
                 {isSystemAdmin
-                  ? 'System Administrator (US-AUTH-04)'
-                  : `Διαχειριστής Ρόλου: ${user?.role} (US-AUTH-03)`}
+                  ? 'System Administrator'
+                  : `Διαχειριστής Ρόλου: ${user?.role}`}
               </p>
             </div>
           </div>
@@ -365,7 +365,7 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }
                         </td>
                         <td className="py-3 px-3 text-[#d9d6c0]">
                           {u.systemAdmin
-                            ? '— (Κεντρικός Διαχειριστής)'
+                            ? 'Κεντρικός Διαχειριστής'
                             : u.roleName || u.roleCode}
                         </td>
                         <td className="py-3 px-3">
