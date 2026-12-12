@@ -1,8 +1,13 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.service;
 
 import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginResponse;
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
+import com.uniwa.aircraft.demo.auth.security.JwtService;
+import com.uniwa.aircraft.demo.auth.security.LoginAttemptHandler;
+
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

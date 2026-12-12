@@ -1,6 +1,5 @@
 package com.uniwa.aircraft.demo.config;
 
-import com.uniwa.aircraft.demo.auth.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
+
+import com.uniwa.aircraft.demo.auth.security.JwtAuthenticationFilter;
 
 import java.util.List;
 

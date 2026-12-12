@@ -1,6 +1,9 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.uniwa.aircraft.demo.auth.entity.User;
+
 import java.util.List;
 import java.util.Optional;
 

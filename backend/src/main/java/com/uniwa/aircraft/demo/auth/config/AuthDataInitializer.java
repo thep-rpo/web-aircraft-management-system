@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.config;
 /*
  * Each BCrypt hash encodes three parts inside that 60-character string:$2a$10$:
  *  The BCrypt algorithm version ($2a$) and cost factor (10 = $2^{10}$ hashing rounds).
@@ -10,6 +10,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
 
 import java.util.List;
 //Set password password (DANGER KEEP IN MIND)
