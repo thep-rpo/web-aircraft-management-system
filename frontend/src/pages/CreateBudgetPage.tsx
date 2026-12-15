@@ -25,6 +25,20 @@ interface FormErrors {
   notes?: string;
 }
 
+const formatAmountForUI = (raw: string): string => {
+  if (!raw) return '';
+  const [intPart, decPart] = raw.split('.');
+  const withDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return decPart !== undefined ? `${withDots},${decPart}` : withDots;
+};
+
+const cleanAmountInput = (typed: string): string => {
+  const normalized = typed.replace(/\./g, '').replace(',', '.');
+  const onlyValid = normalized.replace(/[^0-9.]/g, '');
+  const parts = onlyValid.split('.');
+  return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : onlyValid;
+};
+
 export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
   currentUser,
   onNavigate,
@@ -259,14 +273,13 @@ export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
                   <input
                     id="initialAmount"
                     name="initialAmount"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={initialAmount}
-                    onChange={(e) => setInitialAmount(e.target.value)}
+                    type="text"
+					inputMode="decimal"
+                    value={formatAmountForUI(initialAmount)}
+                    onChange={(e) => setInitialAmount(cleanAmountInput(e.target.value))}
                     data-testid="initial-amount-input"
                     className="w-full px-3 py-2.5 bg-[#0c0f09] border border-[#2b3324] text-[#ece6c4] font-mono focus:outline-none focus:border-[#a6b85c]"
-                    placeholder="π.χ. 250000000.00"
+                    placeholder="π.χ. 250.000.000,00"
                   />
                   {fieldErrors.initialAmount && (
                     <p className="mt-1.5 text-xs text-[#f08a73]">
