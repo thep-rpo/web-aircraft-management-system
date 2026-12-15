@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.entity;
 //added correct names to abide by api and database document
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;

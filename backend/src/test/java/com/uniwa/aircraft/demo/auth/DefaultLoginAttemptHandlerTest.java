@@ -6,9 +6,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.uniwa.aircraft.demo.auth.DefaultLoginAttemptHandler;
-import com.uniwa.aircraft.demo.auth.User;
-import com.uniwa.aircraft.demo.auth.UserRepository;
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
+import com.uniwa.aircraft.demo.auth.security.DefaultLoginAttemptHandler;
 
 import java.time.LocalDateTime;
 import java.util.Optional;

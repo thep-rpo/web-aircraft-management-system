@@ -1,15 +1,16 @@
 package com.uniwa.aircraft.demo.auth;
 
-import com.uniwa.aircraft.demo.auth.AuthService;
-import com.uniwa.aircraft.demo.auth.JwtService;
-import com.uniwa.aircraft.demo.auth.LoginAttemptHandler;
-import com.uniwa.aircraft.demo.auth.Role;
-import com.uniwa.aircraft.demo.auth.RoleName;
-import com.uniwa.aircraft.demo.auth.User;
-import com.uniwa.aircraft.demo.auth.UserRepository;
 import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginResponse;
+import com.uniwa.aircraft.demo.auth.entity.Role;
+import com.uniwa.aircraft.demo.auth.entity.RoleName;
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
+import com.uniwa.aircraft.demo.auth.security.JwtService;
+import com.uniwa.aircraft.demo.auth.security.LoginAttemptHandler;
+import com.uniwa.aircraft.demo.auth.service.AuthService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

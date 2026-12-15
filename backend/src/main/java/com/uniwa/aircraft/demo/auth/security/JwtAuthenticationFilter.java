@@ -1,6 +1,8 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.security;
 
 import com.nimbusds.jwt.JWTClaimsSet;
+import com.uniwa.aircraft.demo.auth.service.TokenBlacklistService;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

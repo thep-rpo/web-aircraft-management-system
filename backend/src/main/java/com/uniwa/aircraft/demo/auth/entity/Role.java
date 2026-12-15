@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.entity;
 //ExplicitSetters getters to avoid installing LombokPlugin(Independent of IDE approach picked)
 //FIXED SOME VARIABLES NAMES TO ABIDE by the API and DATA model . md
 

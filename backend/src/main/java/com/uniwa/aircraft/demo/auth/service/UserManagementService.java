@@ -1,7 +1,13 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.service;
 
 import com.uniwa.aircraft.demo.auth.dto.CreateUserRequest;
 import com.uniwa.aircraft.demo.auth.dto.UserResponse;
+import com.uniwa.aircraft.demo.auth.entity.Role;
+import com.uniwa.aircraft.demo.auth.entity.RoleName;
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.RoleRepository;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
+
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

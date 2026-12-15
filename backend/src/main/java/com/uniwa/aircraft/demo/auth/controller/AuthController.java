@@ -1,7 +1,9 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.controller;
 
 import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
+import com.uniwa.aircraft.demo.auth.service.AuthService;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

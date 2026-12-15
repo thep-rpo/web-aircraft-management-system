@@ -1,7 +1,7 @@
 package com.uniwa.aircraft.demo.budget.controller;
 
-import com.uniwa.aircraft.demo.auth.JwtService;
-import com.uniwa.aircraft.demo.auth.TokenBlacklistService;
+import com.uniwa.aircraft.demo.auth.security.JwtService;
+import com.uniwa.aircraft.demo.auth.service.TokenBlacklistService;
 import com.uniwa.aircraft.demo.budget.dto.BudgetOverviewResponse;
 import com.uniwa.aircraft.demo.budget.service.BudgetService;
 import com.uniwa.aircraft.demo.config.SecurityConfig;

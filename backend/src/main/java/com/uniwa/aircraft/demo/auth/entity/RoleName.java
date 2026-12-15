@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.entity;
 
 public enum RoleName {
     SYSTEM_ADMIN,

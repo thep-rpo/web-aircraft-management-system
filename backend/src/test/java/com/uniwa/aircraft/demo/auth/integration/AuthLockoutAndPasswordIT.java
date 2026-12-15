@@ -1,8 +1,9 @@
 package com.uniwa.aircraft.demo.auth.integration;
 
 import com.jayway.jsonpath.JsonPath;
-import com.uniwa.aircraft.demo.auth.User;
-import com.uniwa.aircraft.demo.auth.UserRepository;
+import com.uniwa.aircraft.demo.auth.entity.User;
+import com.uniwa.aircraft.demo.auth.repository.UserRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
