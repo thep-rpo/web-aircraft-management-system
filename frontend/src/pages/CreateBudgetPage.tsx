@@ -44,6 +44,8 @@ export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
   onNavigate,
 }) => {
   const currentYear = new Date().getFullYear();
+  const minYear = currentYear - 5;
+  const maxYear = currentYear + 5;
 
   const [fiscalYear, setFiscalYear] = useState<string>(String(currentYear));
   const [initialAmount, setInitialAmount] = useState<string>('');
@@ -70,8 +72,8 @@ export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
     const parsedYear = Number(fiscalYear);
     if (!fiscalYear.trim() || !Number.isInteger(parsedYear)) {
       errors.fiscalYear = 'Εισάγετε έγκυρο ακέραιο έτος (π.χ. 2026).';
-    } else if (parsedYear < 2000 || parsedYear > 2100) {
-      errors.fiscalYear = 'Το οικονομικό έτος πρέπει να είναι μεταξύ 2000 και 2100.';
+    } else if (parsedYear < minYear || parsedYear > maxYear) {
+      errors.fiscalYear = 'Το οικονομικό έτος πρέπει να είναι μεταξύ ${minYear} και ${maxYear}.';
     }
 
     const normalizedAmountStr = initialAmount.replace(',', '.').trim();
@@ -249,8 +251,8 @@ export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
                     id="fiscalYear"
                     name="fiscalYear"
                     type="number"
-                    min={2000}
-                    max={2100}
+                    min={minYear}
+                    max={maxYear}
                     step={1}
                     value={fiscalYear}
                     onChange={(e) => setFiscalYear(e.target.value)}

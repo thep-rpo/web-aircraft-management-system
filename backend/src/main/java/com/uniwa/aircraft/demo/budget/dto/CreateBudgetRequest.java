@@ -1,19 +1,17 @@
 package com.uniwa.aircraft.demo.budget.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Year;
 
 public record CreateBudgetRequest(
         @NotNull(message = "Το οικονομικό έτος είναι υποχρεωτικό.")
-        @Min(value = 2000, message = "Το οικονομικό έτος πρέπει να είναι από 2000 και μετά.")
-        @Max(value = 2100, message = "Το οικονομικό έτος δεν μπορεί να υπερβαίνει το 2100.")
         Integer fiscalYear,
 
         @NotNull(message = "Το αρχικό ποσό προϋπολογισμού είναι υποχρεωτικό.")
@@ -26,4 +24,12 @@ public record CreateBudgetRequest(
         @Size(max = 255, message = "Οι σημειώσεις δεν μπορούν να υπερβαίνουν τους 255 χαρακτήρες.")
         String notes
 ) {
+	@AssertTrue(message = "Το οικονομικό έτος πρέπει να βρίσκεται εντός +5 ή -5 ετών από το τρέχον έτος.")
+	public boolean isFiscalYearValid() {
+		if(fiscalYear == null) {
+			return true;
+		}
+		int currentYear = Year.now().getValue();
+		return fiscalYear >= (currentYear - 5) && fiscalYear <= (currentYear + 5);
+	}
 }
