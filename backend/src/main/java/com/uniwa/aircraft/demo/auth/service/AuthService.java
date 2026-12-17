@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// business logic for lockout account and password
 @Service
 public class AuthService {
 
@@ -26,6 +27,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final LoginAttemptHandler loginAttemptHandler;
 
+    
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,

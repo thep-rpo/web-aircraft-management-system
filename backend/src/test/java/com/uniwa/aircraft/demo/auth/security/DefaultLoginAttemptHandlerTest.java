@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.security;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,7 +8,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.uniwa.aircraft.demo.auth.entity.User;
 import com.uniwa.aircraft.demo.auth.repository.UserRepository;
-import com.uniwa.aircraft.demo.auth.security.DefaultLoginAttemptHandler;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -29,6 +28,8 @@ class DefaultLoginAttemptHandlerTest {
         handler = new DefaultLoginAttemptHandler(userRepository);
     }
 
+    // first and second failure login (counter increases by 1 for every failure)
+    // counter must be 2
     @Test
     void onLoginFailure_firstAndSecondAttempts_incrementWithoutLocking() {
         User user = new User();
@@ -49,6 +50,7 @@ class DefaultLoginAttemptHandlerTest {
         verify(userRepository, times(2)).save(user);
     }
 
+    // third failure: the account is locked for 15 minutes
     @Test
     void onLoginFailure_thirdAttempt_locksAccountForFifteenMinutes() {
         User user = new User();
@@ -69,6 +71,8 @@ class DefaultLoginAttemptHandlerTest {
         verify(userRepository).save(user);
     }
 
+    // the lock expires (counter = 0)
+    // the user failures again (counter = 1)
     @Test
     void onLoginFailure_afterExpiredLock_resetsCounterAndStartsAtOne() {
         User user = new User();
@@ -86,6 +90,7 @@ class DefaultLoginAttemptHandlerTest {
         verify(userRepository).save(user);
     }
 
+    // login success (counter = 0)
     @Test
     void onLoginSuccess_resetsAttemptsAndLock() {
         User user = new User();

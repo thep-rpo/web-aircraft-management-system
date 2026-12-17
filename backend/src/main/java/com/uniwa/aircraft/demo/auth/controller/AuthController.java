@@ -19,6 +19,8 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+
+// communication frontend with backend using REST endpoints
 public class AuthController {
 
     private final AuthService authService;
@@ -27,7 +29,7 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")
+    @PostMapping("/login") // login endpoint
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         try {
             return ResponseEntity.ok(authService.login(request));
@@ -40,7 +42,7 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/change-password")
+    @PostMapping("/change-password") // change password endpoint
     public ResponseEntity<?> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
             Authentication authentication) {
