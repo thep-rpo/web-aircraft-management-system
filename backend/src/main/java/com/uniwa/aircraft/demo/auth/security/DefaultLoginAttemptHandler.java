@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @Component
 public class DefaultLoginAttemptHandler implements LoginAttemptHandler {
 
+	// Failure and locked account
     static final int MAX_FAILED_ATTEMPTS = 3;
     static final int LOCK_DURATION_MINUTES = 15;
 

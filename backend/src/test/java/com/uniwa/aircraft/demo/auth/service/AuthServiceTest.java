@@ -1,4 +1,4 @@
-package com.uniwa.aircraft.demo.auth;
+package com.uniwa.aircraft.demo.auth.service;
 
 import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
@@ -9,7 +9,6 @@ import com.uniwa.aircraft.demo.auth.entity.User;
 import com.uniwa.aircraft.demo.auth.repository.UserRepository;
 import com.uniwa.aircraft.demo.auth.security.JwtService;
 import com.uniwa.aircraft.demo.auth.security.LoginAttemptHandler;
-import com.uniwa.aircraft.demo.auth.service.AuthService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+// 11 Unit tests for login and change password
 class AuthServiceTest {
 
     @Mock
