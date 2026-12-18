@@ -14,6 +14,11 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import org.springframework.dao.DataAccessResourceFailureException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -97,5 +102,77 @@ class JwtAuthenticationFilterTest {
         assertNull(SecurityContextHolder.getContext().getAuthentication());
         verifyNoInteractions(tokenBlacklistService, jwtService);
         verify(filterChain).doFilter(request, response);
+    }
+    
+    @Test
+    void doFilterInternal_idleExpiredToken_leavesContextAnonymousWithoutTouchingSession() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer idle.jwt.token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        Instant issuedAt = Instant.now().minus(40, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+        Instant expiresAt = Instant.now().plus(20, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .subject("officer1")
+                .issueTime(Date.from(issuedAt))
+                .expirationTime(Date.from(expiresAt))
+                .build();
+
+        when(tokenBlacklistService.isBlacklisted("idle.jwt.token")).thenReturn(false);
+        when(jwtService.parseAndValidate("idle.jwt.token")).thenReturn(claims);
+        when(tokenBlacklistService.isSessionIdleExpired("idle.jwt.token", issuedAt)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(tokenBlacklistService, never()).touchSession(any(), any());
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void doFilterInternal_activeTokenWithExpiration_touchesSessionAndAuthenticates() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer active.jwt.token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        Instant issuedAt = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+        Instant expiresAt = Instant.now().plus(55, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .subject("officer1")
+                .issueTime(Date.from(issuedAt))
+                .expirationTime(Date.from(expiresAt))
+                .build();
+
+        when(tokenBlacklistService.isBlacklisted("active.jwt.token")).thenReturn(false);
+        when(jwtService.parseAndValidate("active.jwt.token")).thenReturn(claims);
+        when(tokenBlacklistService.isSessionIdleExpired("active.jwt.token", issuedAt)).thenReturn(false);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(tokenBlacklistService).touchSession("active.jwt.token", expiresAt);
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void doFilterInternal_databaseErrorDuringSessionCheck_returns503AndStopsChain() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer valid.jwt.token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(tokenBlacklistService.isBlacklisted("valid.jwt.token"))
+                .thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertEquals(503, response.getStatus());
+        assertNotNull(response.getContentType());
+        assertTrue(response.getContentType().startsWith("application/json"));
+        assertEquals(
+                "{\"errorCode\":\"DATABASE_ERROR\",\"message\":\"Database connection error.\",\"details\":{}}",
+                response.getContentAsString()
+        );
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verifyNoInteractions(jwtService, filterChain);
     }
 }

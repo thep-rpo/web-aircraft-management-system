@@ -21,6 +21,14 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.nimbusds.jwt.JWTClaimsSet;
+import java.time.Instant;
+import java.util.Date;
+
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class AuthControllerApiTest {
@@ -92,5 +100,55 @@ class AuthControllerApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new LoginRequest("", ""))))
                 .andExpect(status().isBadRequest());
+    }
+    
+    @Test
+    void logout_withoutToken_returns401() throws Exception {
+        mockMvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(authService);
+    }
+
+    @Test
+    void logout_withValidToken_returns200AndCallsService() throws Exception {
+        stubValidToken("valid.jwt.token");
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header("Authorization", "Bearer valid.jwt.token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Logged out successfully."));
+
+        verify(authService).logout("valid.jwt.token");
+    }
+
+    @Test
+    void keepAlive_withoutToken_returns401() throws Exception {
+        mockMvc.perform(post("/api/auth/session/keep-alive"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void keepAlive_withValidToken_returns200() throws Exception {
+        stubValidToken("valid.jwt.token");
+
+        mockMvc.perform(post("/api/auth/session/keep-alive")
+                        .header("Authorization", "Bearer valid.jwt.token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Session extended."));
+    }
+
+    private void stubValidToken(String token) {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .subject("admin_procurement")
+                .claim("role", "PROCUREMENT_OFFICER")
+                .claim("isRoleAdmin", true)
+                .claim("isSystemAdmin", false)
+                .issueTime(new Date())
+                .expirationTime(Date.from(Instant.now().plusSeconds(3600)))
+                .build();
+        when(tokenBlacklistService.isBlacklisted(token)).thenReturn(false);
+        when(jwtService.parseAndValidate(token)).thenReturn(claims);
+        when(tokenBlacklistService.isSessionIdleExpired(eq(token), any())).thenReturn(false);
     }
 }

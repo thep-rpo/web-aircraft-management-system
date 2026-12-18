@@ -23,11 +23,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.nimbusds.jwt.JWTClaimsSet;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-// 11 Unit tests for login and change password
+// Unit tests for login and change password
 class AuthServiceTest {
 
     @Mock
@@ -44,15 +49,20 @@ class AuthServiceTest {
 
     private AuthService authService;
 
+    @Mock
+    private TokenBlacklistService tokenBlacklistService;
+
     @BeforeEach
     void setUp() {
         authService = new AuthService(
                 userRepository,
                 passwordEncoder,
                 jwtService,
-                loginAttemptHandler
+                loginAttemptHandler,
+                tokenBlacklistService
         );
     }
+
 
     @Test
     void login_whenUsernameDoesNotExist_throwsBadCredentialsWithoutCallingHandler() {
@@ -153,7 +163,7 @@ class AuthServiceTest {
                 1L,
                 "sysadmin",
                 null,
-                "Administrator Συστήματος",
+                "Administrator System",
                 false,
                 true,
                 false
@@ -166,7 +176,7 @@ class AuthServiceTest {
     void login_whenUserHasDomainRole_returnsRoleCodeAndNameAndTrimsUsername() {
         Role role = mock(Role.class);
         when(role.getCode()).thenReturn(RoleName.PROCUREMENT_OFFICER);
-        when(role.getName()).thenReturn("Αξιωματικός Προμηθειών");
+        when(role.getName()).thenReturn("Procurement Officer");
 
         User user = new User();
         user.setId(2L);
@@ -186,7 +196,7 @@ class AuthServiceTest {
                 2L,
                 "proc_user",
                 "PROCUREMENT_OFFICER",
-                "Αξιωματικός Προμηθειών",
+                "Procurement Officer",
                 true,
                 false,
                 false
@@ -278,5 +288,52 @@ class AuthServiceTest {
                 UsernameNotFoundException.class,
                 () -> authService.changePassword("ghost", new ChangePasswordRequest("OldPass1!", "NewPass1!"))
         );
+    }
+    
+    @Test
+    void login_whenCredentialsAreValid_registersSessionWithTokenExpiration() {
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("sysadmin");
+        user.setPasswordHash("hashed");
+        user.setSystemAdmin(true);
+
+        Instant expectedExpiry = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MILLIS);
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .expirationTime(Date.from(expectedExpiry))
+                .build();
+
+        when(userRepository.findByUsername("sysadmin")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("ValidPass1!", "hashed")).thenReturn(true);
+        when(jwtService.generateToken(user)).thenReturn("jwt-token-123");
+        when(jwtService.parseAndValidate("jwt-token-123")).thenReturn(claims);
+
+        authService.login(new LoginRequest("sysadmin", "ValidPass1!"));
+
+        verify(tokenBlacklistService).registerSession("jwt-token-123", expectedExpiry);
+    }
+
+    @Test
+    void logout_whenTokenIsValid_blacklistsTokenWithExpiration() {
+        Instant expectedExpiry = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MILLIS);
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .expirationTime(Date.from(expectedExpiry))
+                .build();
+        when(jwtService.parseAndValidate("valid.jwt")).thenReturn(claims);
+
+        authService.logout("valid.jwt");
+
+        verify(tokenBlacklistService).blacklist("valid.jwt", expectedExpiry);
+    }
+
+    @Test
+    void logout_whenTokenIsInvalidOrMissingExpiration_doesNotBlacklist() {
+        when(jwtService.parseAndValidate("invalid.jwt")).thenReturn(null);
+        when(jwtService.parseAndValidate("no-exp.jwt")).thenReturn(new JWTClaimsSet.Builder().build());
+
+        authService.logout("invalid.jwt");
+        authService.logout("no-exp.jwt");
+
+        verifyNoInteractions(tokenBlacklistService);
     }
 }

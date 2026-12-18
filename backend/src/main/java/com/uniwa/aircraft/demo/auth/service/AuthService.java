@@ -1,5 +1,6 @@
 package com.uniwa.aircraft.demo.auth.service;
 
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.uniwa.aircraft.demo.auth.dto.ChangePasswordRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginRequest;
 import com.uniwa.aircraft.demo.auth.dto.LoginResponse;
@@ -7,7 +8,6 @@ import com.uniwa.aircraft.demo.auth.entity.User;
 import com.uniwa.aircraft.demo.auth.repository.UserRepository;
 import com.uniwa.aircraft.demo.auth.security.JwtService;
 import com.uniwa.aircraft.demo.auth.security.LoginAttemptHandler;
-
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,7 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// business logic for lockout account and password
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
+// Business logic for login, account lockout, logout, and password changes.
 @Service
 public class AuthService {
 
@@ -26,17 +29,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginAttemptHandler loginAttemptHandler;
+    private final TokenBlacklistService tokenBlacklistService;
 
-    
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            LoginAttemptHandler loginAttemptHandler) {
+            LoginAttemptHandler loginAttemptHandler,
+            TokenBlacklistService tokenBlacklistService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.loginAttemptHandler = loginAttemptHandler;
+        this.tokenBlacklistService = tokenBlacklistService;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -59,8 +64,16 @@ public class AuthService {
         loginAttemptHandler.onLoginSuccess(user);
         String token = jwtService.generateToken(user);
 
+        // Register the session immediately on login so the idle timeout starts counting
+        // even if the user sends no further requests.
+        JWTClaimsSet claims = jwtService.parseAndValidate(token);
+        Instant expiresAt = (claims != null && claims.getExpirationTime() != null)
+                ? claims.getExpirationTime().toInstant()
+                : Instant.now().plus(1, ChronoUnit.HOURS);
+        tokenBlacklistService.registerSession(token, expiresAt);
+
         String roleCode = (user.getRole() != null) ? user.getRole().getCode().name() : null;
-        String roleName = (user.getRole() != null) ? user.getRole().getName() : "Administrator Συστήματος";
+        String roleName = (user.getRole() != null) ? user.getRole().getName() : "Administrator System";
 
         return new LoginResponse(
                 token,
@@ -72,6 +85,14 @@ public class AuthService {
                 user.isSystemAdmin(),
                 user.isMustChangePassword()
         );
+    }
+
+    public void logout(String token) {
+        JWTClaimsSet claims = jwtService.parseAndValidate(token);
+        if (claims == null || claims.getExpirationTime() == null) {
+            return;
+        }
+        tokenBlacklistService.blacklist(token, claims.getExpirationTime().toInstant());
     }
 
     @Transactional

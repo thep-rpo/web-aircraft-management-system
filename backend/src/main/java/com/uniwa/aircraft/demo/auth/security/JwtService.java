@@ -14,7 +14,10 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 
+// Digital signature for JWT ID
+// Every token has a unique hash in DB
 @Service
 public class JwtService {
 
@@ -35,6 +38,7 @@ public class JwtService {
             String roleCode = (user.getRole() != null) ? user.getRole().getCode().name() : null;
 
             JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                    .jwtID(UUID.randomUUID().toString())
                     .subject(user.getUsername())
                     .claim("userId", user.getId())
                     .claim("role", roleCode)
@@ -51,6 +55,7 @@ public class JwtService {
             throw new IllegalStateException("Failed to sign JWT token", e);
         }
     }
+
 
     public JWTClaimsSet parseAndValidate(String token) {
         try {
