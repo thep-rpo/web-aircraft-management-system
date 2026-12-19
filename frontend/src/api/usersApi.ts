@@ -1,5 +1,5 @@
 import api from './axiosClient';
-import type { CreateUserPayload, ManagedUser, RoleOption } from '../types/user';
+import type { CreateUserPayload, ManagedUser, RoleOption } from '../types/users';
 
 export async function fetchUsers(): Promise<ManagedUser[]> {
   const response = await api.get<ManagedUser[]>('/users');

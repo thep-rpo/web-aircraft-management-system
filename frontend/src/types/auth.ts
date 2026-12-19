@@ -15,3 +15,12 @@ export interface AuthUser {
   isSystemAdmin: boolean;
   mustChangePassword: boolean;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}

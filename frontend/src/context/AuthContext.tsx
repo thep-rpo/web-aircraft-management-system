@@ -1,13 +1,32 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import api, { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../api/axiosClient';
+import { logoutSession } from '../api/authApi';
 import type { AuthUser, LoginRequest } from '../types/auth';
+
+export type SessionEndReason = 'logout' | 'idle' | 'expired';
+
+const SESSION_NOTICES: Record<SessionEndReason, string> = {
+  logout: 'You have been signed out successfully.',
+  idle: 'Your session expired due to inactivity. Please sign in again.',
+  expired: 'Your session has expired. Please sign in again.',
+};
 
 interface AuthContextValue {
   user: AuthUser | null;
   token: string | null;
   isAuthenticated: boolean;
+  sessionNotice: string | null;
   login: (credentials: LoginRequest) => Promise<AuthUser>;
-  logout: () => void;
+  logout: (reason?: SessionEndReason) => Promise<void>;
+  clearSession: (reason?: SessionEndReason) => void;
+  markPasswordChanged: () => void;
+  clearSessionNotice: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -25,36 +44,81 @@ function loadStoredUser(): AuthUser | null {
   }
 }
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<AuthUser | null>(loadStoredUser);
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem(TOKEN_STORAGE_KEY)
   );
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback((reason?: SessionEndReason) => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
     setToken(null);
     setUser(null);
+    setSessionNotice(reason ? SESSION_NOTICES[reason] : null);
+  }, []);
+
+  const logout = useCallback(
+    async (reason: SessionEndReason = 'logout'): Promise<void> => {
+      const currentToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+      try {
+        if (currentToken) {
+          await logoutSession();
+        }
+      } catch {
+        // Always clear local auth state even if the backend returns 401/503 or is unreachable.
+      } finally {
+        clearSession(reason);
+      }
+    },
+    [clearSession]
+  );
+
+  const markPasswordChanged = useCallback(() => {
+    setUser((prevUser) => {
+      if (!prevUser) return null;
+      const updatedUser: AuthUser = {
+        ...prevUser,
+        mustChangePassword: false,
+      };
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updatedUser));
+      return updatedUser;
+    });
+  }, []);
+
+  const clearSessionNotice = useCallback(() => {
+    setSessionNotice(null);
   }, []);
 
   useEffect(() => {
-    const handleUnauthorized = () => logout();
+    const handleUnauthorized = () => {
+      clearSession('expired');
+    };
+
     window.addEventListener('auth:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
-  }, [logout]);
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
+  }, [clearSession]);
 
-  const login = async (credentials: LoginRequest): Promise<AuthUser> => {
-    const response = await api.post<AuthUser>('/auth/login', credentials);
-    const authData = response.data;
+  const login = useCallback(
+    async (credentials: LoginRequest): Promise<AuthUser> => {
+      const response = await api.post<AuthUser>('/auth/login', credentials);
+      const authData = response.data;
 
-    localStorage.setItem(TOKEN_STORAGE_KEY, authData.token);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(authData));
+      localStorage.setItem(TOKEN_STORAGE_KEY, authData.token);
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(authData));
 
-    setToken(authData.token);
-    setUser(authData);
-    return authData;
-  };
+      setSessionNotice(null);
+      setToken(authData.token);
+      setUser(authData);
+      return authData;
+    },
+    []
+  );
 
   return (
     <AuthContext.Provider
@@ -62,8 +126,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         isAuthenticated: Boolean(token && user),
+        sessionNotice,
         login,
         logout,
+        clearSession,
+        markPasswordChanged,
+        clearSessionNotice,
       }}
     >
       {children}
