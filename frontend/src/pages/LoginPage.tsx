@@ -9,11 +9,13 @@ import {
   AlertTriangle,
   ArrowLeft,
   LogIn,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import type { AuthUser } from '../types/auth';
 
 interface LoginPageProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: (user: AuthUser) => void;
   onCancel: () => void;
 }
 
@@ -28,7 +30,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLoginSuccess,
   onCancel,
 }) => {
-  const { login } = useAuth();
+  const { login, sessionNotice, clearSessionNotice } = useAuth();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -41,6 +43,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     e.preventDefault();
     setErrorMsg(null);
     setIsLockedError(false);
+    clearSessionNotice();
 
     if (!username.trim() || !password) {
       setErrorMsg('Συμπληρώστε username και password.');
@@ -49,8 +52,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     try {
       setSubmitting(true);
-      await login({ username: username.trim(), password });
-      onLoginSuccess();
+      const loggedInUser = await login({ username: username.trim(), password });
+      onLoginSuccess(loggedInUser);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;
@@ -113,6 +116,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </p>
             </div>
           </div>
+
+          {sessionNotice && !errorMsg && (
+            <div
+              role="status"
+              data-testid="session-notice"
+              className="mb-5 p-3 border border-l-4 border-[#7d8f3f] border-l-[#a6b85c] bg-[#1a2013]/80 text-[#c3d47a] text-xs flex items-start gap-2.5"
+            >
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#a6b85c]" />
+              <span>{sessionNotice}</span>
+            </div>
+          )}
 
           {errorMsg && (
             <div

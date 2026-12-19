@@ -5,22 +5,40 @@ import { App } from './App';
 import { budgetApi } from './api/budgetApi';
 
 const mockLogin = vi.fn();
-let mockCurrentUser: { username: string; role: string } | null = null;
+let mockCurrentUser: {
+  username: string;
+  role: string;
+  isRoleAdmin: boolean;
+  isSystemAdmin: boolean;
+  mustChangePassword: boolean;
+} | null = null;
 
 vi.mock('./context/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useAuth: () => ({
     user: mockCurrentUser,
+    token: mockCurrentUser ? 'mock.jwt.token' : null,
+    isAuthenticated: Boolean(mockCurrentUser),
+    sessionNotice: null,
     login: async (credentials: { username: string; password: string }) => {
       await mockLogin(credentials);
       mockCurrentUser = {
         username: credentials.username,
         role: 'PROCUREMENT_OFFICER',
+        isRoleAdmin: true,
+        isSystemAdmin: false,
+        mustChangePassword: false,
       };
+      return mockCurrentUser;
     },
-    logout: () => {
+    logout: async () => {
       mockCurrentUser = null;
     },
+    clearSession: () => {
+      mockCurrentUser = null;
+    },
+    markPasswordChanged: vi.fn(),
+    clearSessionNotice: vi.fn(),
   }),
 }));
 

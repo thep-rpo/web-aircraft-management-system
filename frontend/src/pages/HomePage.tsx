@@ -11,9 +11,11 @@ import {
   LogOut,
   PlusCircle,
   BarChart3,
+  KeyRound,
 } from 'lucide-react';
 import api from '../api/axiosClient';
 import type { DashboardSummaryDTO, UserRole } from '../types/dashboard';
+
 
 interface HomePageProps {
   currentUser: { username: string; role: UserRole } | null;
@@ -204,6 +206,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {ROLE_LABELS[currentUser.role] ?? currentUser.role}
                   </span>
                 </div>
+                <button
+                  type="button"
+                  data-testid="change-password-nav-btn"
+                  onClick={() => onNavigate('/change-password')}
+                  className="flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:border-[#7d8f3f] hover:text-[#ece6c4] text-xs lg:text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+                >
+                  <KeyRound className="w-4 h-4 shrink-0 text-[#a6b85c]" />
+                  Change Password
+                </button>
                 <button
                   data-testid="logout-btn"
                   onClick={onLogout}
