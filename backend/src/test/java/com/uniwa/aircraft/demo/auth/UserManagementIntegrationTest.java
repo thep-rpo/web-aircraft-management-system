@@ -116,6 +116,7 @@ class UserManagementIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validPayload))
+                // .andDo(org.springframework.test.web.servlet.result.MockMvcResultHandlers.print()) // Debugging for solving ROLE_ROLE problem
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.roleCode").value("PROCUREMENT_OFFICER"));
 
