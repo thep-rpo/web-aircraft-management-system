@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Lock,
+  KeyRound,
+  LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createUser, fetchAvailableRoles, fetchUsers } from '../api/usersApi';
@@ -14,8 +16,8 @@ import type { ManagedUser, RoleOption } from '../types/users';
 
 interface UserManagementPageProps {
   onBack: () => void;
-  onChangePassword: () => void;
-  onRequestLogout: () => void;
+  onChangePassword?: () => void;
+  onRequestLogout?: () => void;
 }
 
 const PASSWORD_REGEX =
@@ -41,6 +43,8 @@ const GRID_BACKGROUND: React.CSSProperties = {
 
 export const UserManagementPage: React.FC<UserManagementPageProps> = ({
   onBack,
+  onChangePassword,
+  onRequestLogout,
 }) => {
   const { user } = useAuth();
 
@@ -99,8 +103,8 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
     setSuccessMsg(null);
 
     const trimmedUsername = username.trim();
-    if (!trimmedUsername) {
-      setErrorMsg('Το username είναι υποχρεωτικό.');
+    if (trimmedUsername.length < 3 || trimmedUsername.length > 50) {
+      setErrorMsg('Το username πρέπει να έχει από 3 έως 50 χαρακτήρες.');
       return;
     }
 
@@ -208,6 +212,30 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
               {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
             </button>
+
+            {onChangePassword && (
+              <button
+                type="button"
+                data-testid="change-password-nav-btn"
+                onClick={onChangePassword}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:border-[#7d8f3f] hover:text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+              >
+                <KeyRound className="w-4 h-4 shrink-0 text-[#a6b85c]" />
+                Change Password
+              </button>
+            )}
+
+            {onRequestLogout && (
+              <button
+                type="button"
+                data-testid="logout-btn"
+                onClick={onRequestLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#3a1510] hover:border-[#d9482b] hover:text-[#f08a73] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9482b]"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                Sign Out
+              </button>
+            )}
           </div>
         </div>
       </header>
