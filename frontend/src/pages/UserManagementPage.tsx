@@ -28,9 +28,9 @@ const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => (
-  <div className={`relative border border-[#2b3324] bg-[#11150e] ${className}`}>
-    <span className="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t-2 border-l-2 border-[#a6b85c]" />
-    <span className="pointer-events-none absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-[#a6b85c]" />
+  <div
+    className={`relative bg-[#11150e] border border-[#2b3324] ${className}`}
+  >
     {children}
   </div>
 );
@@ -59,7 +59,9 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
   // Form state
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRoleCode, setSelectedRoleCode] = useState<string>(user?.role ?? '');
+  const [selectedRoleCode, setSelectedRoleCode] = useState<string>(
+    user?.role ?? ''
+  );
   const [grantRoleAdmin, setGrantRoleAdmin] = useState<boolean>(false);
   const [grantSystemAdmin, setGrantSystemAdmin] = useState<boolean>(false);
 
@@ -95,6 +97,60 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    const trimmedUsername = username.trim();
+    if (trimmedUsername.length < 3 || trimmedUsername.length > 50) {
+      setErrorMsg('Το username πρέπει να έχει από 3 έως 50 χαρακτήρες.');
+      return;
+    }
+
+    if (!PASSWORD_REGEX.test(password)) {
+      setErrorMsg(
+        'Ο κωδικός πρέπει να έχει ≥8 λατινικούς χαρακτήρες με κεφαλαίο, πεζό, ψηφίο και σύμβολο.'
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const created = await createUser({
+        username: trimmedUsername,
+        password,
+        roleCode: grantSystemAdmin ? null : selectedRoleCode,
+        roleAdmin: isSystemAdmin && !grantSystemAdmin ? grantRoleAdmin : false,
+        systemAdmin: isSystemAdmin ? grantSystemAdmin : false,
+      });
+
+      setUsersList((prev) => [...prev, created]);
+      setUsername('');
+      setPassword('');
+      setGrantRoleAdmin(false);
+      setGrantSystemAdmin(false);
+      setSuccessMsg(
+        `Ο χρήστης "${created.username}" δημιουργήθηκε επιτυχώς.`
+      );
+
+      try {
+        await loadData();
+      } catch (reloadErr: any) {
+        setErrorMsg(
+          reloadErr?.response?.data?.message ||
+            'Ο χρήστης δημιουργήθηκε, αλλά απέτυχε η ανανέωση της λίστας.'
+        );
+      }
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.message || 'Σφάλμα κατά τη δημιουργία του χρήστη.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (!isSystemAdmin && !isRoleAdmin) {
     return (
       <div
@@ -109,7 +165,8 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
             Μη Εξουσιοδοτημένη Πρόσβαση (403)
           </h2>
           <p className="text-sm text-[#8b9479]">
-            Μόνο οι Διαχειριστές Συστήματος ή Διαχειριστές Ρόλου έχουν δικαίωμα διαχείρισης χρηστών.
+            Μόνο οι Διαχειριστές Συστήματος ή Διαχειριστές Ρόλου έχουν δικαίωμα
+            διαχείρισης χρηστών.
           </p>
           <button
             onClick={onBack}
@@ -122,75 +179,18 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
     );
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    const trimmedUsername = username.trim();
-    if (trimmedUsername.length < 3 || trimmedUsername.length > 50) {
-      setErrorMsg('Το username πρέπει να έχει από 3 έως 50 χαρακτήρες.');
-      return;
-    }
-
-    if (!PASSWORD_REGEX.test(password)) {
-      setErrorMsg(
-        'Ο κωδικός πρέπει να έχει ≥8 λατινικούς χαρακτήρες και να περιέχει κεφαλαίο, πεζό, ψηφίο και σύμβολο.'
-      );
-      return;
-    }
-
-    if (!grantSystemAdmin && !selectedRoleCode) {
-      setErrorMsg('Παρακαλώ επιλέξτε ρόλο χρήστη.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const created = await createUser({
-        username: trimmedUsername,
-        password,
-        roleCode: grantSystemAdmin ? null : selectedRoleCode,
-        roleAdmin: isSystemAdmin && !grantSystemAdmin ? grantRoleAdmin : false,
-        systemAdmin: isSystemAdmin ? grantSystemAdmin : false,
-      });
-
-      setSuccessMsg(`Ο χρήστης "${created.username}" δημιουργήθηκε επιτυχώς.`);
-      setUsername('');
-      setPassword('');
-      setGrantRoleAdmin(false);
-      setGrantSystemAdmin(false);
-      await loadData();
-    } catch (err: any) {
-      setErrorMsg(
-        err?.response?.data?.message || 'Σφάλμα κατά τη δημιουργία του χρήστη.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#0a0d09] text-[#d9d6c0]" style={GRID_BACKGROUND}>
-      {/* Sticky Header (ίδιο με HomePage) */}
-      <header className="sticky top-0 z-10 border-b border-[#2b3324] bg-[#0d110a]/95 backdrop-blur">
-        {/* λωρίδα ταυτότητας */}
-        <div className="h-1 w-full bg-[repeating-linear-gradient(135deg,#7d8f3f_0,#7d8f3f_10px,#0d110a_10px,#0d110a_20px)]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="p-2 bg-[#1a2013] border border-[#7d8f3f] shrink-0">
-              <Shield className="w-5 h-5 text-[#a6b85c]" />
-            </div>
-            <div>
-              <span className="font-bold text-sm lg:text-base tracking-wide uppercase text-[#ece6c4] whitespace-nowrap leading-tight block">
-                HAF Fleet & Procurement
-              </span>
-              <p className="text-[11px] text-[#8b9479] whitespace-nowrap leading-tight mt-0.5">
-                {isSystemAdmin
-                  ? 'System Administrator'
-                  : `Διαχειριστής Ρόλου: ${user?.role}`}
-              </p>
-            </div>
+    <div
+      className="min-h-screen bg-[#0a0d09] text-[#d9d6c0]"
+      style={GRID_BACKGROUND}
+    >
+      <header className="border-b border-[#2b3324] bg-[#11150e]/95">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <Shield className="w-5 h-5 text-[#a6b85c]" />
+            <span className="font-mono text-sm font-semibold text-[#ece6c4]">
+              USER MANAGEMENT
+            </span>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -205,25 +205,13 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               </div>
             )}
 
-            {(!isSystemAdmin || !onRequestLogout) && (
-              <button
-                onClick={onBack}
-                className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
-              >
-                <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
-                {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
-              </button>
-            )}
-
-            {(!isSystemAdmin || !onRequestLogout) && (
-              <button
-                onClick={onBack}
-                className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
-              >
-                <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
-                {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
-              </button>
-            )}
+            <button
+              onClick={onBack}
+              className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
+              {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
+            </button>
 
             {onChangePassword && (
               <button
@@ -248,7 +236,6 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
                 Sign Out
               </button>
             )}
-
           </div>
         </div>
       </header>
@@ -260,7 +247,8 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
             Διαχείριση Χρηστών & Δικαιωμάτων
           </h1>
           <p className="text-sm text-[#8b9479]">
-            Καταχώρηση στελεχών, ανάθεση επιχειρησιακών ρόλων και έλεγχος πρόσβασης
+            Καταχώρηση στελεχών, ανάθεση επιχειρησιακών ρόλων και έλεγχος
+            πρόσβασης
           </p>
         </div>
 
@@ -446,14 +434,17 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
                         <td className="py-3 px-3">
                           {u.locked ? (
                             <span className="inline-flex items-center gap-1 text-xs text-[#f08a73]">
-                              <Lock className="w-3.5 h-3.5 text-[#d9482b]" /> Κλειδωμένος
+                              <Lock className="w-3.5 h-3.5 text-[#d9482b]" />{' '}
+                              Κλειδωμένος
                             </span>
                           ) : u.mustChangePassword ? (
                             <span className="text-xs text-[#e3a72f]">
                               Αναμονή αλλαγής κωδικού
                             </span>
                           ) : (
-                            <span className="text-xs text-[#8fbf4a]">Ενεργός</span>
+                            <span className="text-xs text-[#8fbf4a]">
+                              Ενεργός
+                            </span>
                           )}
                         </td>
                       </tr>
