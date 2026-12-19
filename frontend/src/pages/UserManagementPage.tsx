@@ -1,11 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { UserPlus, Users, Shield, ArrowLeft, CheckCircle2, AlertCircle, Lock } from 'lucide-react';
+import {
+  UserPlus,
+  Users,
+  Shield,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Lock,
+  KeyRound,
+  LogOut,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createUser, fetchAvailableRoles, fetchUsers } from '../api/usersApi';
-import type { ManagedUser, RoleOption } from '../types/user';
+import type { ManagedUser, RoleOption } from '../types/users';
 
 interface UserManagementPageProps {
   onBack: () => void;
+  onChangePassword?: () => void;
+  onRequestLogout?: () => void;
 }
 
 const PASSWORD_REGEX =
@@ -29,7 +41,11 @@ const GRID_BACKGROUND: React.CSSProperties = {
   backgroundSize: '40px 40px',
 };
 
-export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }) => {
+export const UserManagementPage: React.FC<UserManagementPageProps> = ({
+  onBack,
+  onChangePassword,
+  onRequestLogout,
+}) => {
   const { user } = useAuth();
 
   const isSystemAdmin = Boolean(user?.isSystemAdmin);
@@ -189,13 +205,50 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }
               </div>
             )}
 
-            <button
-              onClick={onBack}
-              className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
-            >
-              <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
-              {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
-            </button>
+            {(!isSystemAdmin || !onRequestLogout) && (
+              <button
+                onClick={onBack}
+                className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
+                {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
+              </button>
+            )}
+
+            {(!isSystemAdmin || !onRequestLogout) && (
+              <button
+                onClick={onBack}
+                className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#1a2013] hover:border-[#7d8f3f] text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#a6b85c]" />
+                {isRoleAdmin ? 'Συνέχεια στο Σύστημα' : 'Επιστροφή'}
+              </button>
+            )}
+
+            {onChangePassword && (
+              <button
+                type="button"
+                data-testid="change-password-nav-btn"
+                onClick={onChangePassword}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:border-[#7d8f3f] hover:text-[#ece6c4] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a6b85c]"
+              >
+                <KeyRound className="w-4 h-4 shrink-0 text-[#a6b85c]" />
+                Change Password
+              </button>
+            )}
+
+            {onRequestLogout && (
+              <button
+                type="button"
+                data-testid="logout-btn"
+                onClick={onRequestLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#2b3324] bg-[#141a0f] hover:bg-[#3a1510] hover:border-[#d9482b] hover:text-[#f08a73] text-xs lg:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9482b]"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                Sign Out
+              </button>
+            )}
+
           </div>
         </div>
       </header>
@@ -296,7 +349,11 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }
                     className="w-full px-3 py-2 bg-[#0c0f09] border border-[#2b3324] text-[#ece6c4] disabled:opacity-60 text-sm focus:outline-none focus:border-[#a6b85c] transition-colors"
                   >
                     {roles.map((r) => (
-                      <option key={r.id} value={r.code} className="bg-[#11150e] text-[#ece6c4]">
+                      <option
+                        key={r.id}
+                        value={r.code}
+                        className="bg-[#11150e] text-[#ece6c4]"
+                      >
                         {r.name} ({r.code})
                       </option>
                     ))}
@@ -359,7 +416,10 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({ onBack }
                   </thead>
                   <tbody className="divide-y divide-[#2b3324]/70">
                     {usersList.map((u) => (
-                      <tr key={u.id} className="hover:bg-[#1a2013]/60 transition-colors">
+                      <tr
+                        key={u.id}
+                        className="hover:bg-[#1a2013]/60 transition-colors"
+                      >
                         <td className="py-3 px-3 font-medium font-mono text-[#ece6c4]">
                           {u.username}
                         </td>
