@@ -71,7 +71,7 @@ class JwtAuthenticationFilterTest {
         assertTrue(auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_PROCUREMENT_OFFICER")));
         assertTrue(auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ROLE_ADMIN")));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
         assertFalse(auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")));
         verify(filterChain).doFilter(request, response);

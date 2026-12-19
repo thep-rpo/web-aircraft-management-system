@@ -30,14 +30,14 @@ public class UserController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ADMIN')") // hasAnyAuthority checks for the exact authority string
     public ResponseEntity<List<UserResponse>> getUsers(Authentication authentication) {
         List<UserResponse> users = userManagementService.getVisibleUsers(authentication.getName());
         return ResponseEntity.ok(users);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ADMIN')") // hasAnyAuthority checks for the exact authority string
     public ResponseEntity<?> createUser(
             @Valid @RequestBody CreateUserRequest request,
             Authentication authentication) {
@@ -58,7 +58,7 @@ public class UserController {
 
     // Βοηθητικό endpoint για να γεμίζει δυναμικά το dropdown ρόλων στο React UI
     @GetMapping("/roles")
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'ADMIN')") // hasAnyAuthority checks for the exact authority string
     public ResponseEntity<List<Role>> getAvailableRoles() {
         return ResponseEntity.ok(roleRepository.findAll());
     }

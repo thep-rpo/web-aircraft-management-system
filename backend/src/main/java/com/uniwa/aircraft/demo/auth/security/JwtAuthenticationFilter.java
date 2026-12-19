@@ -77,7 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
                             }
                             if (Boolean.TRUE.equals(isRoleAdmin)) {
-                                authorities.add(new SimpleGrantedAuthority("ROLE_ROLE_ADMIN"));
+                                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
                             }
                             if (Boolean.TRUE.equals(isSystemAdmin)) {
                                 authorities.add(new SimpleGrantedAuthority("ROLE_SYSTEM_ADMIN"));
