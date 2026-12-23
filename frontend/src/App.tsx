@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { UserManagementPage } from './pages/UserManagementPage';
 import { CreateBudgetPage } from './pages/CreateBudgetPage';
+import { AircraftCatalogPage } from './pages/AircraftCatalogPage';
 import { BudgetOverviewPage } from './pages/BudgetOverviewPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import type { AuthUser } from './types/auth';
@@ -166,7 +167,14 @@ function AppRoutes() {
         onRequestLogout={requestLogout}
       />
     );
-  } else if (user?.isSystemAdmin) {
+} else if (route === '/catalog') {
+    content = (
+      <AircraftCatalogPage
+        currentUser={homeUser}
+        onBack={() => navigateTo('/')}
+      />
+    );
+} else if (user?.isSystemAdmin) {
     content = (
       <UserManagementPage
         onBack={requestLogout}
