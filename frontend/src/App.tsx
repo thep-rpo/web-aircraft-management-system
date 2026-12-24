@@ -168,7 +168,14 @@ function AppRoutes() {
         onRequestLogout={requestLogout}
       />
     );
-  } else if (user?.isSystemAdmin) {
+} else if (route === '/catalog') {
+    content = (
+      <AircraftCatalogPage
+        currentUser={homeUser}
+        onBack={() => navigateTo('/')}
+      />
+    );
+} else if (user?.isSystemAdmin) {
     content = (
       <UserManagementPage
         onBack={requestLogout}
