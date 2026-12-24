@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* Tint the browser's number input up/down arrows to match the olive theme (Chrome / Chromium / Edge) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.85;
+  filter: invert(68%) sepia(24%) saturate(600%) hue-rotate(34deg) brightness(95%);
+  cursor: pointer;
+}
+
+input[type="number"]::-webkit-inner-spin-button:hover,
+input[type="number"]::-webkit-outer-spin-button:hover {
+  opacity: 1;
+}
+
+/* Keep the arrows visible in Firefox using dark mode instead of bright white */
+input[type="number"] {
+  color-scheme: dark;
+}

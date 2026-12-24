@@ -8,6 +8,9 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { UserManagementPage } from './pages/UserManagementPage';
 import { CreateBudgetPage } from './pages/CreateBudgetPage';
+// Import the new Aircraft Catalog page
+import { AircraftCatalogPage } from './pages/AircraftCatalogPage';
+import { CreateContractPage } from './pages/CreateContractPage';
 import { BudgetOverviewPage } from './pages/BudgetOverviewPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import type { AuthUser } from './types/auth';
@@ -175,19 +178,35 @@ function AppRoutes() {
       />
     );
   } else if (route.startsWith('/budgets')) {
-    content = (
-      <BudgetOverviewPage
-        onNavigate={handleNavigate}
-        currentUser={homeUser}
-      />
-    );
-  } else if (route.startsWith('/budget')) {
-    content = (
-      <CreateBudgetPage
-        onNavigate={handleNavigate}
-        currentUser={homeUser}
-      />
-    );
+      content = (
+        <BudgetOverviewPage
+          onNavigate={handleNavigate}
+          currentUser={homeUser}
+        />
+      );
+    } else if (route.startsWith('/catalog')) {
+      // Route for the Aircraft Models Catalog (US-AP-07..10)
+      content = (
+        <AircraftCatalogPage
+          currentUser={homeUser}
+          onBack={() => handleNavigate('/')}
+        />
+      );
+    } else if (route === '/contracts/new') {
+      // Create contract form (US-AP-03)
+      content = (
+        <CreateContractPage
+          onNavigate={handleNavigate}
+          currentUser={homeUser}
+        />
+      );
+    } else if (route.startsWith('/budget')) {
+      content = (
+        <CreateBudgetPage
+          onNavigate={handleNavigate}
+          currentUser={homeUser}
+        />
+      );
   } else {
     content = (
       <HomePage
