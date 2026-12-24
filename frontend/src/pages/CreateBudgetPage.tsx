@@ -75,6 +75,13 @@ export const CreateBudgetPage: React.FC<CreateBudgetPageProps> = ({
     } else if (parsedYear < minYear || parsedYear > maxYear) {
       errors.fiscalYear = 'Το οικονομικό έτος πρέπει να είναι μεταξύ ${minYear} και ${maxYear}.';
     }
+	
+	if (approvalDate && Number.isInteger(parsedYear)) {
+	  const approvalYear = Number(approvalDate.slice(0, 4));
+	  if (approvalYear > parsedYear || approvalYear < parsedYear - 1) {
+		errors.approvalDate = `Η ημερομηνία έγκρισης πρέπει να είναι μεταξύ 01/01/${parsedYear - 1} και 31/12/${parsedYear}.`;
+	  }
+	}
 
     const normalizedAmountStr = initialAmount.replace(',', '.').trim();
     const parsedAmount = Number(normalizedAmountStr);

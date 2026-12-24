@@ -32,4 +32,13 @@ public record CreateBudgetRequest(
 		int currentYear = Year.now().getValue();
 		return fiscalYear >= (currentYear - 5) && fiscalYear <= (currentYear + 5);
 	}
+	
+	@AssertTrue(message = "Η ημερομηνία έγκρισης πρέπει να ανήκει στο οικονομικό έτος ή στο προηγούμενο.")
+	public boolean isApprovalDateValid() {
+		if (approvalDate == null || fiscalYear == null) {
+			return true;
+		}
+		int approvalYear = approvalDate.getYear();
+		return approvalYear >= fiscalYear - 1 && approvalYear <= fiscalYear;
+	}
 }
