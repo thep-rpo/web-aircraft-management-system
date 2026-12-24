@@ -464,7 +464,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                     <button
                       data-testid="qa-new-contract"
-                      onClick={() => onNavigate('/contracts')}
+                      onClick={() => onNavigate('/contracts/new')}
                       className={ACTION_TILE}
                     >
                       <PlusCircle className="w-5 h-5 text-[#c9b97a] shrink-0" />

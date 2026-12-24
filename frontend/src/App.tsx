@@ -10,6 +10,7 @@ import { UserManagementPage } from './pages/UserManagementPage';
 import { CreateBudgetPage } from './pages/CreateBudgetPage';
 // Import the new Aircraft Catalog page
 import { AircraftCatalogPage } from './pages/AircraftCatalogPage';
+import { CreateContractPage } from './pages/CreateContractPage';
 import { BudgetOverviewPage } from './pages/BudgetOverviewPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import type { AuthUser } from './types/auth';
@@ -189,6 +190,14 @@ function AppRoutes() {
         <AircraftCatalogPage
           currentUser={homeUser}
           onBack={() => handleNavigate('/')}
+        />
+      );
+    } else if (route === '/contracts/new') {
+      // Create contract form (US-AP-03)
+      content = (
+        <CreateContractPage
+          onNavigate={handleNavigate}
+          currentUser={homeUser}
         />
       );
     } else if (route.startsWith('/budget')) {
