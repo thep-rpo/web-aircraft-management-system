@@ -9,6 +9,7 @@ import com.uniwa.aircraft.demo.budget.entity.BudgetActionType;
 import com.uniwa.aircraft.demo.budget.entity.BudgetLog;
 import com.uniwa.aircraft.demo.budget.repository.BudgetLogRepository;
 import com.uniwa.aircraft.demo.budget.repository.BudgetRepository;
+import com.uniwa.aircraft.demo.common.exception.BusinessRuleException;
 import com.uniwa.aircraft.demo.common.exception.DuplicateResourceException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -84,19 +85,60 @@ public class BudgetService {
         return toOverviewResponse(budget);
     }
 
+    /**
+     * Δεσμεύει το ποσό μιας σύμβασης από τον προϋπολογισμό του έτους (Business Rule #1).
+     * Πρέπει να καλείται μέσα στη συναλλαγή που αποθηκεύει τη σύμβαση, ώστε σε αποτυχία
+     * να ακυρώνεται και η σύμβαση.
+     */
+    @Transactional
+    public Budget reserveForContract(Integer fiscalYear, BigDecimal amount, Long contractId,
+                                     String notes, Long createdByUserId) {
+        Budget budget = budgetRepository.findByFiscalYearForUpdate(fiscalYear)
+                .orElseThrow(() -> new BusinessRuleException(
+                        "BUDGET_NOT_FOUND",
+                        "Δεν υπάρχει καταχωρημένος προϋπολογισμός για το οικονομικό έτος " + fiscalYear + "."
+                ));
+
+        BigDecimal normalizedAmount = amount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal availableBalance = calculateAvailableBalance(budget, budgetLogRepository.findByBudgetId(budget.getId()));
+
+        if (normalizedAmount.compareTo(availableBalance) > 0) {
+            throw new BusinessRuleException(
+                    "INSUFFICIENT_BUDGET",
+                    "Το κόστος της σύμβασης (" + normalizedAmount.toPlainString() + " €) υπερβαίνει το διαθέσιμο υπόλοιπο ("
+                            + availableBalance.toPlainString() + " €) του προϋπολογισμού " + fiscalYear + "."
+            );
+        }
+
+        BudgetLog auditLog = new BudgetLog();
+        auditLog.setBudget(budget);
+        auditLog.setActionType(BudgetActionType.CONTRACT_RESERVED);
+        auditLog.setAmountDelta(normalizedAmount.negate());
+        auditLog.setOldAmount(availableBalance);
+        auditLog.setNewAmount(availableBalance.subtract(normalizedAmount));
+        auditLog.setReferenceId(contractId);
+        auditLog.setNotes(notes);
+        auditLog.setCreatedByUserId(createdByUserId);
+        budgetLogRepository.save(auditLog);
+
+        return budget;
+    }
+
+    // Διαθέσιμο = αρχικό ποσό + μεταβολές μετά τη δημιουργία (δεσμεύσεις αρνητικές, επιστροφές θετικές)
+    private BigDecimal calculateAvailableBalance(Budget budget, List<BudgetLog> logs) {
+        BigDecimal adjustmentsDelta = logs.stream()
+                .filter(log -> log.getActionType() != BudgetActionType.BUDGET_CREATED)
+                .map(BudgetLog::getAmountDelta)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return budget.getInitialAmount().add(adjustmentsDelta).setScale(2, RoundingMode.HALF_UP);
+    }
+
     private BudgetOverviewResponse toOverviewResponse(Budget budget) {
         List<BudgetLog> logs = budgetLogRepository.findByBudgetIdOrderByCreatedAtDesc(budget.getId());
 
         BigDecimal initialAmount = budget.getInitialAmount().setScale(2, RoundingMode.HALF_UP);
-
-        // Άθροισμα μεταβολών μετά την αρχική δημιουργία (δεσμεύσεις αρνητικές, επιστροφές θετικές)
-        BigDecimal adjustmentsDelta = logs.stream()
-                .filter(log -> log.getActionType() != BudgetActionType.BUDGET_CREATED)
-                .map(BudgetLog::getAmountDelta)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(2, RoundingMode.HALF_UP);
-
-        BigDecimal availableBalance = initialAmount.add(adjustmentsDelta).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal availableBalance = calculateAvailableBalance(budget, logs);
         BigDecimal reservedAmount = initialAmount.subtract(availableBalance)
                 .max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
