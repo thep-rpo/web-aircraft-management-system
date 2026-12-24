@@ -6,18 +6,24 @@ test.describe('Aircraft Models Catalog', () => {
     // Use a unique model name so re-running the test never hits a 409 duplicate error
     const uniqueName = `E2E-Test-Jet-${Date.now()}`;
 
-    // 1. Open the app and log in as Procurement Officer
+    // 1. Log in as Procurement Officer and wait for the auth API response
     await page.goto('http://localhost:5173');
     await page.fill('input[name="username"], input[type="text"]', 'admin_procurement');
     await page.fill('input[name="password"], input[type="password"]', 'password');
-    await page.click('button[type="submit"]');
 
-    // Wait until the login succeeds and we land on the dashboard
-    await page.waitForLoadState('networkidle');
+    await Promise.all([
+      page.waitForResponse(
+        (resp) => resp.url().includes('/api/auth/login') && resp.status() === 200
+      ),
+      page.click('button[type="submit"]'),
+    ]);
 
-    // 2. Navigate to the Aircraft Models Catalog page
+    // Wait for the user state to render before navigating
+    await expect(page.getByText('admin_procurement')).toBeVisible();
+
+    // 2. Navigate to the catalog
     await page.goto('http://localhost:5173/catalog');
-    await expect(page.getByText('Κατάλογος Μοντέλων Αεροσκαφών')).toBeVisible();
+    await expect(page.getByTestId('add-model-btn')).toBeVisible();
 
     // 3. Create a new aircraft model (US-AP-07)
     await page.getByTestId('add-model-btn').click();
