@@ -1,5 +1,6 @@
 package com.uniwa.aircraft.demo.common.exception;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -48,6 +49,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleDuplicate(DuplicateResourceException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErrorResponse(
                 ex.getErrorCode(),
+                ex.getMessage(),
+                Map.of()
+        ));
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ApiErrorResponse> handleBusinessRule(BusinessRuleException ex) {
+        return ResponseEntity.unprocessableEntity().body(new ApiErrorResponse(
+                ex.getErrorCode(),
+                ex.getMessage(),
+                Map.of()
+        ));
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotFound(EntityNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(
+                "NOT_FOUND",
                 ex.getMessage(),
                 Map.of()
         ));
