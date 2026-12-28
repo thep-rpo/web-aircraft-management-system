@@ -505,7 +505,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           Ένταξη Αεροσκάφους στον Στόλο
                         </p>
                         <p className="text-xs text-[#8b9479]">
-                          Καταχώρηση Serial Number (US 2.1)
+                          Καταχώρηση Serial Number
                         </p>
                       </div>
                     </button>
@@ -520,7 +520,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           Καταγραφή Συντήρησης & Status
                         </p>
                         <p className="text-xs text-[#8b9479]">
-                          Αναφορές βλαβών & ετοιμότητα (US 2.2, 2.4)
+                          Αναφορές βλαβών & ετοιμότητα
                         </p>
                       </div>
                     </button>
