@@ -12,6 +12,7 @@ import { CreateBudgetPage } from './pages/CreateBudgetPage';
 import { AircraftCatalogPage } from './pages/AircraftCatalogPage';
 import { BudgetOverviewPage } from './pages/BudgetOverviewPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { FleetInductionPage } from './pages/FleetInductionPage';
 import type { AuthUser } from './types/auth';
 
 function AppRoutes() {
@@ -168,14 +169,14 @@ function AppRoutes() {
         onRequestLogout={requestLogout}
       />
     );
-} else if (route === '/catalog') {
+  } else if (route === '/catalog') {
     content = (
       <AircraftCatalogPage
         currentUser={homeUser}
         onBack={() => navigateTo('/')}
       />
     );
-} else if (user?.isSystemAdmin) {
+  } else if (user?.isSystemAdmin) {
     content = (
       <UserManagementPage
         onBack={requestLogout}
@@ -183,28 +184,35 @@ function AppRoutes() {
         onRequestLogout={requestLogout}
       />
     );
+  } else if (route === '/fleet' || route.startsWith('/fleet/induct')) {
+    content = (
+      <FleetInductionPage
+        currentUser={homeUser}
+        onNavigate={handleNavigate}
+      />
+    );
   } else if (route.startsWith('/budgets')) {
-      content = (
-        <BudgetOverviewPage
-          onNavigate={handleNavigate}
-          currentUser={homeUser}
-        />
-      );
-    } else if (route.startsWith('/catalog')) {
-      // Route for the Aircraft Models Catalog (US-AP-07..10)
-      content = (
-        <AircraftCatalogPage
-          currentUser={homeUser}
-          onBack={() => handleNavigate('/')}
-        />
-      );
-    } else if (route.startsWith('/budget')) {
-      content = (
-        <CreateBudgetPage
-          onNavigate={handleNavigate}
-          currentUser={homeUser}
-        />
-      );
+    content = (
+      <BudgetOverviewPage
+        onNavigate={handleNavigate}
+        currentUser={homeUser}
+      />
+    );
+  } else if (route.startsWith('/catalog')) {
+    // Route for the Aircraft Models Catalog (US-AP-07..10)
+    content = (
+      <AircraftCatalogPage
+        currentUser={homeUser}
+        onBack={() => handleNavigate('/')}
+      />
+    );
+  } else if (route.startsWith('/budget')) {
+    content = (
+      <CreateBudgetPage
+        onNavigate={handleNavigate}
+        currentUser={homeUser}
+      />
+    );
   } else {
     content = (
       <HomePage
